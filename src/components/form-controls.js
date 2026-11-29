@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Search } from "lucide-react";
+import { Eye, EyeOff, Search, X } from "lucide-react";
 import { cardHoverProps, itemVariants } from "./motion-presets";
 
 export function MetricCard({ title, value, note, icon: IconComponent, warning, selected, onClick }) {
@@ -81,14 +81,30 @@ export function PasswordField({ label, name, minLength, required, show, onToggle
 
 export function TableSearch({ value, onChange, placeholder = "Cari data..." }) {
   return (
-    <div className="relative">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+    <div className="group relative w-full">
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#5936A8]"
+        size={15}
+      />
       <input
+        type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#5936A8] focus:bg-white transition-all"
+        aria-label={placeholder}
+        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-10 text-sm text-slate-700 placeholder:text-slate-400 transition-all focus:border-[#5936A8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100/70"
       />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-200"
+          aria-label="Hapus pencarian"
+        >
+          <X aria-hidden="true" size={14} />
+        </button>
+      )}
     </div>
   );
 }
