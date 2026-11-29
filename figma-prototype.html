@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apotek Risa — Prototype</title>
+  <style>
+    :root {
+      --brand: #5936a8;
+      --brand-dark: #472985;
+      --brand-soft: #f3effc;
+      --ink: #1d1830;
+      --muted: #777487;
+      --line: #e9e7ef;
+      --surface: #fff;
+      --canvas: #f7f6fa;
+      --green: #14805e;
+      --green-soft: #eaf7f1;
+      --amber: #a96008;
+      --amber-soft: #fff5e5;
+      --red: #bd3b4b;
+      --red-soft: #fff0f1;
+      --blue: #2867a7;
+      --blue-soft: #edf5ff;
+      --shadow: 0 8px 26px rgba(37, 25, 68, .045);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; background: var(--canvas); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 20; width: 252px;
+      display: flex; flex-direction: column; padding: 23px 15px 16px;
+      background: #fff; border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 24px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px;
+      color: #fff; background: linear-gradient(145deg, #7655c2, #4d2c99);
+      box-shadow: 0 6px 15px #5936a833; font-size: 22px; font-weight: 800;
+    }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .demo-flag {
+      margin: 0 8px 17px; padding: 8px 10px; border: 1px solid #e8defc; border-radius: 10px;
+      color: #6348a3; background: #f8f5ff; font-size: 10px; font-weight: 750; letter-spacing: .45px;
+    }
+    .nav-scroll { overflow: auto; flex: 1; }
+    .nav-group { margin: 11px 0 18px; }
+    .nav-label { padding: 0 11px 8px; color: #aaa6b5; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 11px; width: 100%; margin: 2px 0; padding: 10px 11px;
+      border: 0; border-radius: 10px; color: #696678; background: transparent; text-align: left;
+      font-size: 12px; font-weight: 650; transition: .15s ease;
+    }
+    .nav-link:hover { color: var(--brand); background: #f8f6fc; }
+    .nav-link.active { color: var(--brand); background: var(--brand-soft); }
+    .nav-icon { display: grid; place-items: center; width: 21px; font-size: 16px; }
+    .nav-count { margin-left: auto; padding: 3px 6px; border-radius: 20px; color: var(--red); background: var(--red-soft); font-size: 9px; }
+    .sidebar-bottom { padding: 12px 8px 0; border-top: 1px solid var(--line); }
+    .help-card { padding: 12px; border-radius: 12px; background: #faf8fe; }
+    .help-card strong { display: block; margin-bottom: 4px; font-size: 11px; }
+    .help-card span { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .workspace { min-height: 100vh; margin-left: 252px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      min-height: 72px; padding: 12px 32px; border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    }
+    .top-left, .top-right, .heading-row, .inline, .actions, .profile, .page-title-wrap { display: flex; align-items: center; }
+    .top-left { gap: 13px; min-width: 0; }
+    .top-right { gap: 12px; }
+    .breadcrumb { color: #9995a4; font-size: 10px; }
+    .top-title { margin-top: 3px; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+    .top-search {
+      width: 220px; padding: 9px 12px 9px 34px; border: 1px solid var(--line); border-radius: 10px;
+      outline: none; color: var(--ink); background: #faf9fc; font-size: 11px;
+    }
+    .search-wrap { position: relative; }
+    .search-wrap:before { content: "⌕"; position: absolute; top: 4px; left: 12px; color: #9692a1; font-size: 20px; }
+    .icon-button {
+      position: relative; display: grid; place-items: center; width: 35px; height: 35px;
+      border: 1px solid var(--line); border-radius: 10px; color: #777284; background: white; font-size: 15px;
+    }
+    .notification-dot { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: #e76d6d; }
+    .profile { gap: 9px; padding-left: 12px; border-left: 1px solid var(--line); cursor: pointer; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--brand); background: var(--brand-soft); font-size: 11px; font-weight: 800; }
+    .profile-name { font-size: 10px; font-weight: 750; }
+    .profile-role { margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .mobile-menu { display: none; }
+    main { max-width: 1580px; margin: 0 auto; padding: 28px 32px 48px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .eyebrow { margin-bottom: 6px; color: var(--brand); font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -.8px; }
+    .page-desc { max-width: 670px; margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px;
+      padding: 0 13px; border: 1px solid transparent; border-radius: 9px; color: white; background: var(--brand);
+      font-size: 10px; font-weight: 750; white-space: nowrap; transition: .15s ease;
+    }
+    .button:hover { background: var(--brand-dark); transform: translateY(-1px); }
+    .button.secondary { color: #565166; border-color: var(--line); background: white; }
+    .button.secondary:hover { color: var(--brand); border-color: #d3c8ea; background: #fbfaff; }
+    .button.soft { color: var(--brand); background: var(--brand-soft); }
+    .button.danger { color: var(--red); border-color: #f5d5d9; background: #fff8f8; }
+    .button.small { min-height: 29px; padding: 0 9px; font-size: 9px; }
+    .button.full { width: 100%; }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .card-pad { padding: 18px; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .card-title { margin: 0; font-size: 12px; font-weight: 800; }
+    .card-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .grid { display: grid; gap: 15px; }
+    .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+    .metric { padding: 17px; cursor: pointer; transition: .15s ease; }
+    .metric:hover { transform: translateY(-2px); border-color: #d2c6e9; }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .metric-icon { display: grid; place-items: center; width: 32px; height: 32px; margin: 12px 0 10px; border-radius: 10px; color: var(--brand); background: var(--brand-soft); font-size: 15px; }
+    .metric-label { color: var(--muted); font-size: 10px; }
+    .metric-value { margin-top: 4px; font-size: 21px; font-weight: 850; letter-spacing: -.6px; }
+    .metric-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 10px; border-top: 1px solid #f0eef3; color: #928e9d; font-size: 9px; }
+    .metric-foot b { color: var(--brand); }
+    .dash-grid { grid-template-columns: minmax(0, 1.75fr) minmax(260px, .9fr); }
+    .lower-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); margin-top: 15px; }
+    .chart-legend { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+    .chart { display: flex; align-items: flex-end; justify-content: space-around; height: 160px; padding: 18px 8px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 38px, #f3f1f6 39px); }
+    .bar-col { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 7px; }
+    .bar { width: 25px; max-width: 55%; min-height: 10px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #8b70c3, #5936a8); }
+    .bar-label { color: #9995a2; font-size: 8px; }
+    .list { display: flex; flex-direction: column; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f1eff4; }
+    .list-row:last-child { border-bottom: 0; }
+    .list-main { min-width: 0; }
+    .list-title { overflow: hidden; color: var(--ink); font-size: 10px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .list-meta { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .amount { font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 20px; font-size: 8px; font-weight: 750; white-space: nowrap; }
+    .badge.green { color: var(--green); background: var(--green-soft); }
+    .badge.amber { color: var(--amber); background: var(--amber-soft); }
+    .badge.red { color: var(--red); background: var(--red-soft); }
+    .badge.purple { color: var(--brand); background: var(--brand-soft); }
+    .badge.blue { color: var(--blue); background: var(--blue-soft); }
+    .notice { display: flex; gap: 9px; align-items: flex-start; padding: 11px 12px; border: 1px solid #f2dfbb; border-radius: 10px; color: #7d561d; background: #fffaf0; font-size: 9px; line-height: 1.55; }
+    .notice.info { border-color: #e6def4; color: #654f96; background: #faf8ff; }
+    .notice.danger { border-color: #f3d9dc; color: #9e3b46; background: #fff8f8; }
+    .section { display: block; scroll-margin-top: 85px; }
+    .section + .section { margin-top: 42px; padding-top: 34px; border-top: 2px dashed #ded8e8; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label { color: #5e596b; font-size: 9px; font-weight: 750; }
+    .field input, .field select, .field textarea, .input {
+      width: 100%; min-height: 34px; padding: 8px 10px; border: 1px solid #e5e2eb; border-radius: 8px;
+      outline: none; color: var(--ink); background: #fbfafc; font-size: 10px;
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus, .input:focus { border-color: #9c87c8; box-shadow: 0 0 0 3px #5936a812; }
+    .field input::placeholder, .input::placeholder { color: #aaa6b1; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .tabs { display: flex; align-items: center; gap: 5px; overflow-x: auto; margin: 0 0 15px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #f2f0f6; }
+    .tab { flex: 0 0 auto; padding: 8px 12px; border: 0; border-radius: 7px; color: #777284; background: transparent; font-size: 9px; font-weight: 750; }
+    .tab.active { color: var(--brand); background: white; box-shadow: 0 1px 5px #27124c12; }
+    .table-wrap { width: 100%; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 670px; }
+    th { padding: 10px 11px; color: #8d8997; background: #faf9fc; text-align: left; font-size: 8px; font-weight: 800; letter-spacing: .45px; text-transform: uppercase; }
+    td { padding: 11px; border-top: 1px solid #f0eef3; color: #4d4959; font-size: 9px; vertical-align: middle; }
+    td strong { color: var(--ink); font-size: 9px; }
+    .cell-sub { display: block; margin-top: 4px; color: #9692a0; font-size: 8px; }
+    .table-actions { display: flex; align-items: center; gap: 5px; }
+    .table-btn { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; color: #716b80; background: white; font-size: 8px; }
+    .table-btn:hover { color: var(--brand); border-color: #d7cbea; }
+    .search-input { width: 210px; padding-left: 30px; }
+    .search-small { position: relative; }
+    .search-small:before { content: "⌕"; position: absolute; top: 3px; left: 10px; color: #9994a2; font-size: 18px; }
+    .empty { padding: 25px; color: var(--muted); text-align: center; font-size: 10px; }
+    .twocol { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(290px, .8fr); gap: 15px; align-items: start; }
+    .sticky-card { position: sticky; top: 89px; }
+    .product-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0eef3; }
+    .product-pick:last-child { border-bottom: 0; }
+    .qty-control { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+    .qty-control button { width: 25px; height: 25px; border: 0; background: white; color: #625c70; }
+    .qty-control span { min-width: 25px; text-align: center; font-size: 9px; font-weight: 800; }
+    .cart-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid #f0eef3; }
+    .summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; color: var(--muted); font-size: 9px; }
+    .summary-line.total { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 12px; font-weight: 850; }
+    .calc-result { padding: 16px; border: 1px solid #e5dbf5; border-radius: 12px; background: linear-gradient(135deg,#faf8ff,#f4f0fb); }
+    .calc-price { margin: 5px 0 12px; color: var(--brand); font-size: 26px; font-weight: 850; letter-spacing: -.8px; }
+    .calc-breakdown { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .calc-mini { padding: 10px; border: 1px solid #ece7f4; border-radius: 9px; background: white; }
+    .calc-mini span { display: block; color: var(--muted); font-size: 8px; }
+    .calc-mini strong { display: block; margin-top: 5px; font-size: 10px; }
+    .report-metrics { grid-template-columns: repeat(5, minmax(0,1fr)); }
+    .report-metrics .metric { padding: 13px; }
+    .report-metrics .metric-value { font-size: 15px; }
+    .report-metrics .metric-icon { width: 28px; height: 28px; margin: 8px 0; }
+    .dropzone { display: grid; place-items: center; min-height: 130px; padding: 22px; border: 1.5px dashed #cfc5e1; border-radius: 12px; color: #777086; background: #fcfbfe; text-align: center; cursor: pointer; }
+    .dropzone:hover { border-color: var(--brand); background: #faf8ff; }
+    .drop-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 9px; border-radius: 11px; color: var(--brand); background: var(--brand-soft); font-size: 17px; }
+    .preview-steps { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+    .step { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: #827d8d; background: white; font-size: 8px; font-weight: 750; }
+    .step.done { color: var(--green); border-color: #d3eee2; background: #f3fbf7; }
+    .step.current { color: var(--brand); border-color: #ddd2f2; background: #faf8ff; }
+    .login-wrap { display: grid; place-items: center; min-height: 65vh; }
+    .login-card { width: min(390px, 100%); padding: 28px; }
+    .login-card .brand { justify-content: center; padding: 0 0 20px; }
+    .login-card h2 { margin: 0; text-align: center; font-size: 19px; }
+    .login-card p { margin: 8px 0 22px; color: var(--muted); text-align: center; font-size: 10px; line-height: 1.6; }
+    .footer-note { margin-top: 22px; color: #aaa6b2; text-align: center; font-size: 8px; }
+    .overlay { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 16px; background: #1c15384f; }
+    .overlay.open { display: grid; }
+    .modal { width: min(480px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 25px 80px #170f2d30; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 14px; }
+    .close { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; color: #777; background: #f5f3f7; font-size: 16px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 60; max-width: min(360px, calc(100vw - 32px)); padding: 12px 15px; border-radius: 10px; color: white; background: #282136; box-shadow: 0 10px 25px #1e183733; font-size: 10px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: none; }
+    .mobile-backdrop { display: none; }
+    @media (max-width: 1120px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .form-grid, .form-grid.three, .form-grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dash-grid, .lower-grid, .twocol { grid-template-columns: 1fr; }
+      .sticky-card { position: static; }
+      .section[data-view="excel"] > .grid,
+      .section[data-view="backup"] > .grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    }
+    @media (max-width: 780px) {
+      .sidebar {
+        position: relative; inset: auto; z-index: 1; width: 100%; min-height: 0;
+        padding: 14px 14px 10px; transform: none; border-right: 0; border-bottom: 1px solid var(--line);
+      }
+      .brand { padding: 0 5px 13px; }
+      .demo-flag { margin: 0 0 10px; }
+      .nav-scroll { overflow: visible; flex: none; }
+      .nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 8px 0 11px; }
+      .nav-label { flex: 0 0 100%; padding: 0 5px 4px; }
+      .nav-link { width: auto; flex: 0 1 auto; gap: 6px; margin: 0; padding: 8px; font-size: 10px; }
+      .nav-icon { width: 16px; font-size: 13px; }
+      .nav-count { margin-left: 1px; }
+      .sidebar-bottom { display: none; }
+      .workspace { margin-left: 0; }
+      .topbar { position: relative; min-height: 60px; padding: 10px 16px; }
+      main { padding: 20px 16px 34px; }
+      .mobile-menu, .mobile-backdrop { display: none !important; }
+      .top-search, .profile-text { display: none; }
+      .top-right { gap: 7px; }
+      h1 { font-size: 21px; }
+    }
+    @media (max-width: 560px) {
+      body { min-width: 0; }
+      .sidebar { padding: 12px 10px 8px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-name { font-size: 14px; }
+      .demo-flag { font-size: 9px; }
+      .nav-link { padding: 7px 6px; font-size: 9px; }
+      .nav-icon { width: 14px; }
+      .topbar { padding: 9px 12px; }
+      main { padding: 17px 12px 28px; }
+      .top-title { font-size: 14px; }
+      .breadcrumb { font-size: 9px; }
+      .metrics { gap: 9px; }
+      .metric { padding: 12px; }
+      .metric-value { font-size: 16px; }
+      .metric-foot { flex-wrap: wrap; }
+      .page-head { flex-direction: column; gap: 12px; }
+      .page-head .actions { flex-wrap: wrap; }
+      .form-grid, .form-grid.three, .form-grid.two,
+      .section[data-view="excel"] > .grid,
+      .section[data-view="backup"] > .grid { grid-template-columns: 1fr !important; }
+      .calc-breakdown { grid-template-columns: 1fr; }
+      .card-pad { padding: 13px; }
+      .card-head, .toolbar { align-items: flex-start; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .search-input { width: min(210px, calc(100vw - 70px)); }
+      .product-pick { flex-wrap: wrap; }
+      .product-pick > div { flex: 1 1 55%; min-width: 0; }
+      .product-pick .list-title { white-space: normal; }
+      .cart-item { grid-template-columns: minmax(0,1fr) auto; }
+      .cart-item > strong { grid-column: 2; }
+      .report-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .report-metrics .metric { padding: 11px; }
+      .report-metrics .metric-value { font-size: 13px; }
+      .section + .section { margin-top: 30px; padding-top: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">+</div>
+        <div><div class="brand-name">Apotek Risa</div><div class="brand-caption">Sistem Informasi Apotek</div></div>
+      </div>
+      <div class="demo-flag">PROTOTYPE · DATA DUMMY</div>
+      <div class="nav-scroll">
+        <div class="nav-group">
+          <div class="nav-label">MENU UTAMA</div>
+          <button class="nav-link active" data-screen="dashboard"><span class="nav-icon">⌂</span>Ringkasan</button>
+          <button class="nav-link" data-screen="products"><span class="nav-icon">▦</span>Obat & Persediaan</button>
+          <button class="nav-link" data-screen="sales"><span class="nav-icon">＋</span>Transaksi Penjualan</button>
+          <button class="nav-link" data-screen="history"><span class="nav-icon">◷</span>Riwayat Penjualan</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">INVENTARIS</div>
+          <button class="nav-link" data-screen="batches"><span class="nav-icon">▤</span>Batch & Kedaluwarsa <span class="nav-count">3</span></button>
+          <button class="nav-link" data-screen="stock"><span class="nav-icon">✓</span>Stock Opname</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">MANAJEMEN & SISTEM</div>
+          <button class="nav-link" data-screen="calculator"><span class="nav-icon">∑</span>Kalkulator Harga</button>
+          <button class="nav-link" data-screen="prices"><span class="nav-icon">↕</span>Riwayat Harga</button>
+          <button class="nav-link" data-screen="expenses"><span class="nav-icon">−</span>Biaya Operasional</button>
+          <button class="nav-link" data-screen="reports"><span class="nav-icon">▥</span>Laporan</button>
+          <button class="nav-link" data-screen="excel"><span class="nav-icon">▧</span>Impor/Ekspor Excel</button>
+          <button class="nav-link" data-screen="backup"><span class="nav-icon">⟳</span>Backup & Restore</button>
+          <button class="nav-link" data-screen="users"><span class="nav-icon">♙</span>Pengguna</button>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="help-card"><strong>Lembar desain Figma</strong><span>Semua layar ditampilkan berurutan pada satu halaman statis.</span></div>
+      </div>
+    </aside>
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+          <div><div class="breadcrumb">Apotek Risa <span style="padding:0 4px">/</span> <span id="crumb">Ringkasan</span></div><div class="top-title" id="topTitle">Ringkasan</div></div>
+        </div>
+        <div class="top-right">
+          <div class="search-wrap"><input class="top-search" id="globalSearch" placeholder="Cari menu atau data..."></div>
+          <button class="icon-button" data-toast="Belum ada notifikasi baru." aria-label="Notifikasi">♧<span class="notification-dot"></span></button>
+          <div class="profile">
+            <div class="avatar">AR</div><div class="profile-text"><div class="profile-name">Admin Risa</div><div class="profile-role">PEMILIK</div></div><span style="color:#999;font-size:10px">⌄</span>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section class="section active" data-view="dashboard">
+          <div class="page-head">
+            <div><div class="eyebrow">Minggu, 29 November 2026</div><h1>Selamat datang, Admin Risa 👋</h1><p class="page-desc">Pantau aktivitas penjualan, persediaan, dan kondisi operasional apotek hari ini.</p></div>
+            <button class="button" data-screen="sales">＋ Transaksi Baru</button>
+          </div>
+          <div class="grid metrics">
+            <article class="card metric" data-screen="reports"><div class="metric-top"><span>HARI INI</span><span>↗</span></div><div class="metric-icon">↗</div><div class="metric-label">Omzet Penjualan</div><div class="metric-value">Rp 2.845.000</div><div class="metric-foot"><span>18 transaksi berhasil</span><b>Lihat detail →</b></div></article>
+            <article class="card metric" data-screen="products"><div class="metric-top"><span>KATALOG</span><span>↗</span></div><div class="metric-icon">▦</div><div class="metric-label">Obat Aktif Terdaftar</div><div class="metric-value">248 <small style="font-size:11px;color:#8f899a;font-weight:600">obat</small></div><div class="metric-foot"><span>Siap dijual di kasir</span><b>Buka katalog →</b></div></article>
+            <article class="card metric" data-screen="products"><div class="metric-top"><span style="color:var(--amber)">PERLU RESTOCK</span><span>!</span></div><div class="metric-icon" style="color:var(--amber);background:var(--amber-soft)">△</div><div class="metric-label">Stok Menipis</div><div class="metric-value">7 <small style="font-size:11px;color:#8f899a;font-weight:600">item</small></div><div class="metric-foot"><span>Di bawah stok minimum</span><b style="color:var(--amber)">Periksa stok →</b></div></article>
+            <article class="card metric" data-screen="batches"><div class="metric-top"><span>MONITORING</span><span>↗</span></div><div class="metric-icon">◷</div><div class="metric-label">Kedaluwarsa ≤ 6 Bulan</div><div class="metric-value">5 <small style="font-size:11px;color:#8f899a;font-weight:600">batch</small></div><div class="metric-foot"><span>≤ 3 bulan retur: 2 batch</span><b>Kelola batch →</b></div></article>
+          </div>
+          <div class="grid dash-grid">
+            <article class="card card-pad">
+              <div class="card-head"><div><h2 class="card-title">Ringkasan Penjualan</h2><p class="card-subtitle">Performa omzet selama 7 hari terakhir</p></div><select class="input" style="width:120px"><option>7 hari</option><option>30 hari</option></select></div>
+              <div class="chart-legend"><span class="legend-dot"></span>Omzet harian</div>
+              <div class="chart" aria-label="Grafik omzet mingguan">
+                <div class="bar-col"><div class="bar" style="height:34%"></div><span class="bar-label">Sen</span></div><div class="bar-col"><div class="bar" style="height:58%"></div><span class="bar-label">Sel</span></div><div class="bar-col"><div class="bar" style="height:46%"></div><span class="bar-label">Rab</span></div><div class="bar-col"><div class="bar" style="height:77%"></div><span class="bar-label">Kam</span></div><div class="bar-col"><div class="bar" style="height:62%"></div><span class="bar-label">Jum</span></div><div class="bar-col"><div class="bar" style="height:91%"></div><span class="bar-label">Sab</span></div><div class="bar-col"><div class="bar" style="height:70%"></div><span class="bar-label">Min</span></div>
+              </div>
+            </article>
+            <article class="card card-pad">
+              <div class="card-head"><div><h2 class="card-title">Stok Perlu Perhatian</h2><p class="card-subtitle">Obat di bawah batas stok aman</p></div><span class="badge amber">7 item</span></div>
+              <div class="list">
+                <div class="list-row"><div class="list-main"><div class="list-title">Paracetamol 500 mg</div><div class="list-meta">Sisa 8 strip · minimum 20</div></div><span class="badge amber">Restock</span></div>
+                <div class="list-row"><div class="list-main"><div class="list-title">Amoxicillin 500 mg</div><div class="list-meta">Sisa 5 strip · minimum 15</div></div><span class="badge amber">Restock</span></div>
+                <div class="list-row"><div class="list-main"><div class="list-title">Vitamin C 500 mg</div><div class="list-meta">Sisa 4 botol · minimum 10</div></div><span class="badge amber">Restock</span></div>
+              </div>
+              <button class="button secondary full" style="margin-top:11px" data-screen="products">Lihat katalog stok menipis →</button>
+            </article>
+          </div>
+          <div class="grid lower-grid">
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Transaksi Terkini</h2><p class="card-subtitle">Aktivitas penjualan yang tercatat</p></div><button class="button soft small" data-screen="sales">+ Kasir Baru</button></div>
+              <div class="list">
+                <div class="list-row"><div class="list-main"><div class="list-title">TRX-20261129-018</div><div class="list-meta">29 Nov 2026, 14.32 · Kasir: Siti</div></div><span class="badge green">Selesai</span><span class="amount">Rp 185.000</span><button class="table-btn" data-toast="Pratinjau struk transaksi TRX-20261129-018.">Struk</button></div>
+                <div class="list-row"><div class="list-main"><div class="list-title">TRX-20261129-017</div><div class="list-meta">29 Nov 2026, 13.48 · Kasir: Rina</div></div><span class="badge green">Selesai</span><span class="amount">Rp 72.500</span><button class="table-btn" data-toast="Pratinjau struk transaksi TRX-20261129-017.">Struk</button></div>
+                <div class="list-row"><div class="list-main"><div class="list-title">TRX-20261129-016</div><div class="list-meta">29 Nov 2026, 12.21 · Kasir: Siti</div></div><span class="badge green">Selesai</span><span class="amount">Rp 248.000</span><button class="table-btn" data-toast="Pratinjau struk transaksi TRX-20261129-016.">Struk</button></div>
+              </div>
+            </article>
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Batch Mendekati Kedaluwarsa</h2><p class="card-subtitle">Periksa batas retur distributor</p></div><button class="table-btn" data-screen="batches">Semua →</button></div>
+              <div class="list">
+                <div class="list-row"><div class="list-main"><div class="list-title">OBH Combi · BTH-24019</div><div class="list-meta">ED 12 Jan 2027 · stok 12 botol</div></div><span class="badge red">44 hari</span></div>
+                <div class="list-row"><div class="list-main"><div class="list-title">Vitamin C · BTH-24022</div><div class="list-meta">ED 18 Feb 2027 · stok 8 botol</div></div><span class="badge amber">81 hari</span></div>
+              </div>
+            </article>
+          </div>
+          <article class="card card-pad" style="margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div><strong style="font-size:11px">Integritas Operasional Apotek Risa</strong><p class="card-subtitle">Data inventaris, riwayat harga, dan laporan keuangan terpusat.</p></div><button class="button" data-screen="sales">Buka Kasir Penjualan</button>
+          </article>
+        </section>
+
+        <section class="section" data-view="products">
+          <div class="page-head"><div><div class="eyebrow">Inventaris</div><h1>Obat & Persediaan</h1><p class="page-desc">Kelola katalog obat, kategori, satuan, harga, dan batas stok minimum.</p></div><div class="actions"><button class="button secondary" data-modal="kategori">Kelola Kategori</button><button class="button" data-scroll="#addProduct">＋ Tambah Obat</button></div></div>
+          <div class="tabs"><button class="tab active" data-screen="products">Katalog Obat</button><button class="tab" data-screen="batches">Batch & Kedaluwarsa</button><button class="tab" data-screen="stock">Stock Opname</button></div>
+          <article class="card card-pad" id="addProduct">
+            <div class="card-head"><div><h2 class="card-title">Tambah Obat Baru</h2><p class="card-subtitle">Masukkan detail produk dan persediaan awal ke katalog.</p></div><span class="badge purple">Pemilik</span></div>
+            <form class="mock-form" data-success="Obat baru berhasil ditambahkan ke katalog prototype.">
+              <div class="form-grid">
+                <div class="field"><label>Nama Obat</label><input required placeholder="Contoh: Paracetamol 500 mg"></div>
+                <div class="field"><label>Kode Barang</label><input placeholder="Contoh: OB-001"></div>
+                <div class="field"><label>Kategori</label><select required><option>Obat Bebas</option><option>Obat Bebas Terbatas</option><option>Obat Keras</option><option>Vitamin & Suplemen</option></select></div>
+                <div class="field"><label>Satuan</label><select><option>Strip</option><option>Botol</option><option>Tablet</option><option>Tube</option></select></div>
+                <div class="field"><label>Harga Beli / HPP</label><input type="number" placeholder="0"></div>
+                <div class="field"><label>Harga Jual</label><input type="number" placeholder="0"></div>
+                <div class="field"><label>Stok Awal</label><input type="number" placeholder="0"></div>
+                <div class="field"><label>Batas Stok Menipis</label><input type="number" placeholder="0"></div>
+              </div>
+              <div class="form-actions"><button class="button" type="submit">Simpan Obat</button></div>
+            </form>
+          </article>
+          <article class="card card-pad" style="margin-top:15px">
+            <div class="toolbar"><div><h2 class="card-title">Katalog Obat & Persediaan</h2><p class="card-subtitle">248 produk aktif · pencarian nama dan kode obat</p></div><div class="toolbar-right"><div class="search-small"><input class="input search-input" data-filter="productRows" placeholder="Cari nama atau kode obat..."></div><button class="button secondary small" data-toast="Filter kategori dibuka.">Filter</button><button class="button secondary small" data-toast="Ekspor katalog produk siap diunduh pada aplikasi asli.">↓ Ekspor</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Nama Obat</th><th>Kategori / Satuan</th><th>Stok</th><th>Harga Beli</th><th>HPP</th><th>Harga Jual</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="productRows">
+              <tr data-row><td><strong>Paracetamol 500 mg</strong><span class="cell-sub">OB-001</span></td><td>Obat Bebas<span class="cell-sub">Strip</span></td><td>8 strip<span class="cell-sub">Min. 20</span></td><td>Rp 4.500</td><td>Rp 4.650</td><td><strong>Rp 7.000</strong></td><td><span class="badge amber">Stok Menipis</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit produk dibuka.">Edit</button><button class="table-btn" data-toast="Produk diarsipkan pada prototype.">Arsip</button></div></td></tr>
+              <tr data-row><td><strong>Amoxicillin 500 mg</strong><span class="cell-sub">OB-014</span></td><td>Obat Keras<span class="cell-sub">Strip</span></td><td>42 strip<span class="cell-sub">Min. 15</span></td><td>Rp 8.000</td><td>Rp 8.200</td><td><strong>Rp 12.000</strong></td><td><span class="badge green">Aktif</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit produk dibuka.">Edit</button><button class="table-btn" data-toast="Produk diarsipkan pada prototype.">Arsip</button></div></td></tr>
+              <tr data-row><td><strong>OBH Combi Sirup 100 ml</strong><span class="cell-sub">OB-028</span></td><td>Obat Bebas Terbatas<span class="cell-sub">Botol</span></td><td>25 botol<span class="cell-sub">Min. 10</span></td><td>Rp 12.500</td><td>Rp 12.800</td><td><strong>Rp 18.000</strong></td><td><span class="badge green">Aktif</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit produk dibuka.">Edit</button><button class="table-btn" data-toast="Produk diarsipkan pada prototype.">Arsip</button></div></td></tr>
+              <tr data-row><td><strong>Vitamin C 500 mg</strong><span class="cell-sub">VT-006</span></td><td>Vitamin & Suplemen<span class="cell-sub">Botol</span></td><td>4 botol<span class="cell-sub">Min. 10</span></td><td>Rp 18.000</td><td>Rp 18.300</td><td><strong>Rp 25.000</strong></td><td><span class="badge amber">Stok Menipis</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit produk dibuka.">Edit</button><button class="table-btn" data-toast="Produk diarsipkan pada prototype.">Arsip</button></div></td></tr>
+            </tbody></table></div>
+            <div class="toolbar" style="margin:14px 0 0"><span class="card-subtitle">Menampilkan 1–4 dari 248 obat</span><div class="toolbar-right"><button class="button secondary small">Sebelumnya</button><span class="card-subtitle">Halaman 1 / 62</span><button class="button secondary small">Selanjutnya</button></div></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="batches">
+          <div class="page-head"><div><div class="eyebrow">Inventaris</div><h1>Batch & Kedaluwarsa</h1><p class="page-desc">Catat penerimaan batch, tanggal kedaluwarsa, dan pantau batas retur distributor.</p></div><span class="badge amber">5 batch dalam pemantauan</span></div>
+          <div class="tabs"><button class="tab" data-screen="products">Katalog Obat</button><button class="tab active" data-screen="batches">Batch & Kedaluwarsa</button><button class="tab" data-screen="stock">Stock Opname</button></div>
+          <article class="card card-pad">
+            <div class="card-head"><div><h2 class="card-title">Terima Barang Masuk / Batch Baru</h2><p class="card-subtitle">Catat nomor batch dan tanggal kedaluwarsa barang dari distributor.</p></div><span class="badge purple">Pemilik</span></div>
+            <form class="mock-form" data-success="Barang masuk berhasil dicatat pada prototype.">
+              <div class="form-grid three">
+                <div class="field"><label>Pilih Obat</label><select><option>Paracetamol 500 mg</option><option>Amoxicillin 500 mg</option><option>OBH Combi Sirup 100 ml</option></select></div>
+                <div class="field"><label>Nomor Batch</label><input placeholder="Contoh: BTH-24025" required></div>
+                <div class="field"><label>Tanggal Kedaluwarsa</label><input type="date" required></div>
+                <div class="field"><label>Jumlah Unit Diterima</label><input type="number" min="1" placeholder="0" required></div>
+                <div class="field"><label>Harga Beli Terbaru (opsional)</label><input type="number" placeholder="Rp 0"></div>
+                <div class="field"><label>HPP Terbaru (opsional)</label><input type="number" placeholder="Rp 0"></div>
+              </div>
+              <div class="notice info" style="margin-top:12px">Sistem menandai batch mendekati kedaluwarsa pada rentang 3 dan 6 bulan, serta mendeteksi nomor batch produk dengan tanggal kedaluwarsa yang sama.</div>
+              <div class="form-actions"><button class="button" type="submit">Simpan Barang Masuk</button></div>
+            </form>
+          </article>
+          <article class="card card-pad" style="margin-top:15px">
+            <div class="toolbar"><div><h2 class="card-title">Monitoring Batch & Batas Retur</h2><p class="card-subtitle">Kelola batch berdasarkan tanggal kedaluwarsa terdekat (FEFO).</p></div><div class="search-small"><input class="input search-input" data-filter="batchRows" placeholder="Cari obat atau batch..."></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Obat</th><th>Nomor Batch</th><th>Kedaluwarsa</th><th>Jumlah</th><th>Perkiraan</th><th>Status / Aksi</th></tr></thead><tbody id="batchRows">
+              <tr data-row><td><strong>OBH Combi Sirup</strong><span class="cell-sub">Botol</span></td><td>BTH-24019</td><td>12 Jan 2027</td><td>12</td><td>44 hari</td><td><span class="badge red">Mendesak · Retur</span></td></tr>
+              <tr data-row><td><strong>Vitamin C 500 mg</strong><span class="cell-sub">Botol</span></td><td>BTH-24022</td><td>18 Feb 2027</td><td>8</td><td>81 hari</td><td><span class="badge amber">≤ 3 bulan</span></td></tr>
+              <tr data-row><td><strong>Paracetamol 500 mg</strong><span class="cell-sub">Strip</span></td><td>BTH-24008</td><td>20 Apr 2027</td><td>32</td><td>142 hari</td><td><span class="badge amber">≤ 6 bulan</span></td></tr>
+              <tr data-row><td><strong>Amoxicillin 500 mg</strong><span class="cell-sub">Strip</span></td><td>BTH-24013</td><td>10 Sep 2027</td><td>17</td><td>285 hari</td><td><span class="badge green">Aman</span></td></tr>
+            </tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="stock">
+          <div class="page-head"><div><div class="eyebrow">Inventaris</div><h1>Stock Opname</h1><p class="page-desc">Cocokkan stok fisik per batch dengan catatan sistem dan simpan riwayat penyesuaian.</p></div></div>
+          <div class="tabs"><button class="tab" data-screen="products">Katalog Obat</button><button class="tab" data-screen="batches">Batch & Kedaluwarsa</button><button class="tab active" data-screen="stock">Stock Opname</button></div>
+          <article class="card card-pad">
+            <div class="card-head"><div><h2 class="card-title">Catat Stock Opname per Batch Fisik</h2><p class="card-subtitle">Selisih akan dihitung sebagai stok fisik dikurangi stok sistem.</p></div><span class="badge purple">Pemilik</span></div>
+            <form class="mock-form" data-success="Hasil opname tersimpan dan stok diperbarui pada prototype.">
+              <div class="form-grid two">
+                <div class="field"><label>Pilih Obat</label><select><option>Paracetamol 500 mg — Stok sistem: 40</option><option>Amoxicillin 500 mg — Stok sistem: 42</option></select></div>
+                <div class="field"><label>Alasan Penyesuaian</label><input placeholder="Contoh: Audit Rutin Bulanan" required></div>
+              </div>
+              <div style="margin-top:16px;padding-top:13px;border-top:1px solid var(--line)"><div class="card-title" style="margin-bottom:10px">Daftar Batch Terdaftar</div>
+                <div class="table-wrap"><table style="min-width:500px"><thead><tr><th>Batch / Kedaluwarsa</th><th>Jumlah Sistem</th><th>Jumlah Fisik</th><th>Selisih</th></tr></thead><tbody><tr><td><strong>BTH-24008 · 20 Apr 2027</strong></td><td>24 strip</td><td><input class="input" style="width:90px" type="number" value="23"></td><td><span class="badge red">−1</span></td></tr><tr><td><strong>BTH-24012 · 03 Jun 2027</strong></td><td>16 strip</td><td><input class="input" style="width:90px" type="number" value="16"></td><td><span class="badge green">0</span></td></tr></tbody></table></div>
+                <button class="button soft small" style="margin-top:10px" type="button" data-toast="Baris batch baru ditambahkan pada prototype.">＋ Tambah Batch Baru</button>
+              </div>
+              <div class="form-actions"><button class="button" type="submit">Simpan Hasil Opname</button></div>
+            </form>
+          </article>
+          <article class="card card-pad" style="margin-top:15px"><div class="toolbar"><div><h2 class="card-title">Riwayat Stock Opname</h2><p class="card-subtitle">Log penyesuaian stok per obat dan pengguna.</p></div><div class="search-small"><input class="input search-input" data-filter="stockRows" placeholder="Cari obat..."></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Obat</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th><th>Alasan</th><th>Petugas</th></tr></thead><tbody id="stockRows"><tr data-row><td>29 Nov 2026, 09.30</td><td><strong>Paracetamol 500 mg</strong></td><td>41</td><td>40</td><td><span class="badge red">−1</span></td><td>Audit Rutin Bulanan</td><td>Admin Risa</td></tr><tr data-row><td>27 Nov 2026, 10.12</td><td><strong>OBH Combi Sirup</strong></td><td>24</td><td>24</td><td><span class="badge green">0</span></td><td>Pengecekan shift</td><td>Siti</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="sales">
+          <div class="page-head"><div><div class="eyebrow">Kasir</div><h1>Transaksi Penjualan</h1><p class="page-desc">Pilih obat, atur jumlah dan potongan, lalu selesaikan transaksi offline atau online.</p></div><span class="badge green">Stok divalidasi otomatis · FEFO</span></div>
+          <div class="twocol">
+            <article class="card card-pad">
+              <div class="toolbar"><div><h2 class="card-title">Pilih Obat</h2><p class="card-subtitle">248 produk siap dijual · batch terdekat digunakan terlebih dahulu</p></div><div class="search-small"><input class="input search-input" data-filter="saleProducts" placeholder="Cari nama obat..."></div></div>
+              <div id="saleProducts">
+                <div class="product-pick" data-row><div><div class="list-title">Paracetamol 500 mg</div><div class="list-meta">OB-001 · Stok 8 strip · Strip</div></div><strong class="amount">Rp 7.000</strong><button class="button soft small add-cart" data-name="Paracetamol 500 mg" data-price="7000">＋ Tambah</button></div>
+                <div class="product-pick" data-row><div><div class="list-title">Amoxicillin 500 mg</div><div class="list-meta">OB-014 · Stok 42 strip · Strip</div></div><strong class="amount">Rp 12.000</strong><button class="button soft small add-cart" data-name="Amoxicillin 500 mg" data-price="12000">＋ Tambah</button></div>
+                <div class="product-pick" data-row><div><div class="list-title">OBH Combi Sirup 100 ml</div><div class="list-meta">OB-028 · Stok 25 botol · Botol</div></div><strong class="amount">Rp 18.000</strong><button class="button soft small add-cart" data-name="OBH Combi Sirup 100 ml" data-price="18000">＋ Tambah</button></div>
+                <div class="product-pick" data-row><div><div class="list-title">Vitamin C 500 mg</div><div class="list-meta">VT-006 · Stok 4 botol · Botol</div></div><strong class="amount">Rp 25.000</strong><button class="button soft small add-cart" data-name="Vitamin C 500 mg" data-price="25000">＋ Tambah</button></div>
+              </div>
+            </article>
+            <article class="card card-pad sticky-card">
+              <div class="card-head"><div><h2 class="card-title">Keranjang Transaksi</h2><p class="card-subtitle"><span id="cartCount">0</span> item dipilih</p></div><button class="table-btn" id="clearCart">Kosongkan</button></div>
+              <div id="cartItems"><div class="empty">Keranjang kosong. Pilih obat dari daftar.</div></div>
+              <div class="form-grid two" style="margin-top:12px">
+                <div class="field"><label>Jenis Transaksi</label><select id="saleType"><option>Offline</option><option>Online</option></select></div>
+                <div class="field"><label>Potongan / Diskon (Rp)</label><input id="discount" type="number" min="0" value="0"></div>
+              </div>
+              <div class="field" style="margin-top:11px"><label>Biaya transaksi online (opsional)</label><div class="form-grid three"><input class="input" placeholder="Admin Rp"><input class="input" placeholder="Pajak Rp"><input class="input" placeholder="Layanan Rp"></div></div>
+              <div class="summary-line" style="margin-top:13px"><span>Subtotal</span><strong id="cartSubtotal">Rp 0</strong></div><div class="summary-line"><span>Potongan</span><strong id="discountDisplay">− Rp 0</strong></div><div class="summary-line total"><span>Total Bayar</span><strong id="cartTotal">Rp 0</strong></div>
+              <button class="button full" id="checkout" style="margin-top:10px">Selesaikan Transaksi</button>
+              <p class="card-subtitle" style="text-align:center;margin-top:9px">Stok batch tervalidasi dan dialokasikan dengan metode FEFO.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" data-view="history">
+          <div class="page-head"><div><div class="eyebrow">Kasir</div><h1>Riwayat Penjualan</h1><p class="page-desc">Telusuri transaksi, periksa rincian dan cetak ulang struk.</p></div><button class="button secondary" data-toast="Ekspor riwayat transaksi siap pada aplikasi asli.">↓ Ekspor Riwayat</button></div>
+          <article class="card card-pad">
+            <div class="toolbar"><div class="toolbar-left"><div class="field"><label>Dari Tanggal</label><input type="date" value="2026-11-01"></div><div class="field"><label>Sampai Tanggal</label><input type="date" value="2026-11-29"></div><button class="button secondary small" style="margin-top:16px" data-toast="Filter tanggal diterapkan.">Terapkan</button></div><div class="toolbar-right"><div class="search-small"><input class="input search-input" data-filter="historyRows" placeholder="Cari kode transaksi..."></div><select class="input" style="width:120px"><option>Semua jenis</option><option>Offline</option><option>Online</option></select></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Kode Transaksi</th><th>Tanggal</th><th>Kasir</th><th>Jenis</th><th>Jumlah Item</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="historyRows">
+              <tr data-row><td><strong>TRX-20261129-018</strong></td><td>29 Nov 2026, 14.32</td><td>Siti</td><td><span class="badge blue">Offline</span></td><td>3</td><td><strong>Rp 185.000</strong></td><td><span class="badge green">Selesai</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Rincian transaksi ditampilkan.">Detail</button><button class="table-btn" data-toast="Dialog cetak struk dibuka.">Struk</button><button class="table-btn" data-toast="Transaksi diarsipkan pada prototype.">Arsip</button></div></td></tr>
+              <tr data-row><td><strong>TRX-20261129-017</strong></td><td>29 Nov 2026, 13.48</td><td>Rina</td><td><span class="badge blue">Online</span></td><td>2</td><td><strong>Rp 72.500</strong></td><td><span class="badge green">Selesai</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Rincian transaksi ditampilkan.">Detail</button><button class="table-btn" data-toast="Dialog cetak struk dibuka.">Struk</button><button class="table-btn" data-toast="Transaksi diarsipkan pada prototype.">Arsip</button></div></td></tr>
+              <tr data-row><td><strong>TRX-20261128-044</strong></td><td>28 Nov 2026, 19.02</td><td>Siti</td><td><span class="badge blue">Offline</span></td><td>5</td><td><strong>Rp 248.000</strong></td><td><span class="badge green">Selesai</span></td><td><div class="table-actions"><button class="table-btn" data-toast="Rincian transaksi ditampilkan.">Detail</button><button class="table-btn" data-toast="Dialog cetak struk dibuka.">Struk</button><button class="table-btn" data-toast="Transaksi diarsipkan pada prototype.">Arsip</button></div></td></tr>
+            </tbody></table></div>
+            <div class="toolbar" style="margin:13px 0 0"><span class="card-subtitle">Menampilkan 1–25 dari 362 transaksi</span><div class="toolbar-right"><button class="button secondary small">Sebelumnya</button><button class="button secondary small">Selanjutnya</button></div></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="calculator">
+          <div class="page-head"><div><div class="eyebrow">Manajemen Harga</div><h1>Kalkulator Harga</h1><p class="page-desc">Simulasikan harga jual, margin laba, dan struktur biaya per unit. Bisa menghitung satu produk atau massal.</p></div></div>
+          <div class="tabs"><button class="tab active" data-calc-mode="single">Kalkulasi Satuan</button><button class="tab" data-calc-mode="bulk">Kalkulasi Massal</button></div>
+          <div class="twocol">
+            <article class="card card-pad">
+              <div class="card-head"><div><h2 class="card-title">Parameter Kalkulasi</h2><p class="card-subtitle">Pilih obat dan masukkan asumsi biaya per unit.</p></div><span class="badge purple">Pemilik</span></div>
+              <div class="field" style="margin-bottom:12px"><label>Pilih Obat</label><select><option>Paracetamol 500 mg · OB-001</option><option>Amoxicillin 500 mg · OB-014</option><option>OBH Combi Sirup 100 ml · OB-028</option></select></div>
+              <div class="form-grid two">
+                <div class="field"><label>HPP (Harga Pokok)</label><input id="calcHpp" type="number" value="4650"></div>
+                <div class="field"><label>Target Margin / Laba (%)</label><input id="calcMargin" type="number" step=".01" value="20"></div>
+                <div class="field"><label>Biaya Admin Marketplace (%)</label><input id="calcAdmin" type="number" step=".01" value="10"></div>
+                <div class="field"><label>Biaya Pajak (%)</label><input id="calcTax" type="number" step=".01" value="0"></div>
+                <div class="field"><label>Biaya Pengemasan / Unit</label><input id="calcPack" type="number" value="500"></div>
+                <div class="field"><label>Biaya Layanan / Unit</label><input id="calcService" type="number" value="250"></div>
+                <div class="field"><label>Subsidi Gratis Ongkir / Unit</label><input id="calcShip" type="number" value="1000"></div>
+              </div>
+              <div class="notice info" style="margin-top:13px">Rumus harga jual: (HPP + biaya tetap) ÷ (1 − admin% − pajak% − target margin%). Harga dibulatkan ke atas ke rupiah utuh.</div>
+              <div class="form-actions"><button class="button secondary" data-toast="Nilai kalkulasi direset ke data tersimpan.">Reset</button><button class="button" id="calculatePrice">Hitung Rekomendasi</button></div>
+            </article>
+            <div>
+              <article class="calc-result"><div class="eyebrow">HASIL REKOMENDASI SATUAN</div><div class="card-subtitle">Harga Jual Disarankan</div><div class="calc-price" id="calcPrice">Rp 10.572</div>
+                <div class="calc-breakdown"><div class="calc-mini"><span>Harga Jual Saat Ini</span><strong>Rp 7.000</strong></div><div class="calc-mini"><span>Laba Kotor</span><strong id="calcGross">Rp 5.922</strong></div><div class="calc-mini"><span>Estimasi Laba Bersih</span><strong id="calcNet">Rp 2.114</strong></div></div>
+                <button class="button full" style="margin-top:14px" data-toast="Harga jual dan kalkulasi tersimpan ke produk prototype.">Simpan Harga ke Produk</button>
+              </article>
+              <article class="card card-pad" style="margin-top:14px"><div class="card-head"><div><h2 class="card-title">Kalkulasi Massal</h2><p class="card-subtitle">Pilih beberapa obat, terapkan parameter bersama.</p></div><span class="badge blue">3 produk dipilih</span></div>
+                <div class="list"><div class="list-row"><label class="inline" style="gap:8px;font-size:9px"><input type="checkbox" checked> Paracetamol 500 mg</label><span class="amount">HPP Rp4.650</span></div><div class="list-row"><label class="inline" style="gap:8px;font-size:9px"><input type="checkbox" checked> Amoxicillin 500 mg</label><span class="amount">HPP Rp8.200</span></div><div class="list-row"><label class="inline" style="gap:8px;font-size:9px"><input type="checkbox" checked> OBH Combi Sirup</label><span class="amount">HPP Rp12.800</span></div></div>
+                <button class="button secondary full" style="margin-top:12px" data-toast="Harga disarankan untuk 3 produk telah diterapkan pada prototype.">Terapkan Harga ke 3 Obat Terpilih</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" data-view="prices">
+          <div class="page-head"><div><div class="eyebrow">Audit Harga</div><h1>Riwayat Perubahan Harga</h1><p class="page-desc">Lacak perubahan harga beli, HPP, dan harga jual beserta pengguna dan waktu perubahan.</p></div><button class="button secondary" data-toast="Ekspor riwayat harga siap pada aplikasi asli.">↓ Ekspor</button></div>
+          <article class="card card-pad"><div class="toolbar"><div class="toolbar-left"><select class="input" style="width:145px"><option>Semua jenis harga</option><option>Harga Beli</option><option>HPP</option><option>Harga Jual</option></select><input class="input" style="width:140px" type="date" value="2026-11-29"></div><div class="search-small"><input class="input search-input" data-filter="priceRows" placeholder="Cari nama obat..."></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Obat</th><th>Jenis Harga</th><th>Harga Lama</th><th>Harga Baru</th><th>Perubahan</th><th>Diubah Oleh</th><th>Sumber</th></tr></thead><tbody id="priceRows">
+              <tr data-row><td>29 Nov 2026, 11.24</td><td><strong>Paracetamol 500 mg</strong></td><td><span class="badge purple">Harga Jual</span></td><td>Rp 6.500</td><td><strong>Rp 7.000</strong></td><td><span class="badge green">+ Rp 500</span></td><td>Admin Risa</td><td>Kalkulator</td></tr>
+              <tr data-row><td>28 Nov 2026, 15.07</td><td><strong>Amoxicillin 500 mg</strong></td><td><span class="badge blue">HPP</span></td><td>Rp 7.800</td><td><strong>Rp 8.200</strong></td><td><span class="badge amber">+ Rp 400</span></td><td>Admin Risa</td><td>Penerimaan batch</td></tr>
+              <tr data-row><td>26 Nov 2026, 09.40</td><td><strong>OBH Combi Sirup</strong></td><td><span class="badge purple">Harga Jual</span></td><td>Rp 17.000</td><td><strong>Rp 18.000</strong></td><td><span class="badge green">+ Rp 1.000</span></td><td>Admin Risa</td><td>Edit produk</td></tr>
+            </tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="expenses">
+          <div class="page-head"><div><div class="eyebrow">Keuangan</div><h1>Biaya Operasional</h1><p class="page-desc">Catat biaya rutin apotek agar tercermin dalam laporan laba bersih.</p></div><span class="badge purple">Khusus pemilik</span></div>
+          <div class="twocol">
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Catat Biaya Operasional</h2><p class="card-subtitle">Data biaya masuk ke laporan sesuai tanggal pencatatan.</p></div></div>
+              <form class="mock-form" data-success="Biaya operasional berhasil dicatat pada prototype.">
+                <div class="form-grid two"><div class="field"><label>Tanggal</label><input type="date" value="2026-11-29" required></div><div class="field"><label>Kategori</label><select><option>Listrik & Air</option><option>Gaji</option><option>Sewa</option><option>Transportasi</option><option>Perlengkapan</option><option>Lainnya</option></select></div><div class="field"><label>Jumlah (Rp)</label><input type="number" min="1" placeholder="0" required></div><div class="field"><label>Deskripsi</label><input placeholder="Contoh: Tagihan listrik November" required></div></div>
+                <div class="form-actions"><button class="button" type="submit">Simpan Biaya</button></div>
+              </form>
+            </article>
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Ringkasan Bulan Ini</h2><p class="card-subtitle">November 2026</p></div></div><div class="metric-label">Total biaya operasional</div><div class="metric-value" style="font-size:25px;margin-bottom:12px">Rp 4.250.000</div>
+              <div class="list"><div class="list-row"><span class="list-title">Gaji</span><strong class="amount">Rp 2.500.000</strong></div><div class="list-row"><span class="list-title">Listrik & Air</span><strong class="amount">Rp 1.100.000</strong></div><div class="list-row"><span class="list-title">Transportasi</span><strong class="amount">Rp 650.000</strong></div></div>
+            </article>
+          </div>
+          <article class="card card-pad" style="margin-top:15px"><div class="toolbar"><div><h2 class="card-title">Daftar Biaya Operasional</h2><p class="card-subtitle">Catatan biaya yang dimasukkan pemilik</p></div><div class="toolbar-right"><select class="input" style="width:125px"><option>November 2026</option><option>Oktober 2026</option></select><div class="search-small"><input class="input search-input" data-filter="expenseRows" placeholder="Cari deskripsi..."></div></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Deskripsi</th><th>Jumlah</th><th>Dicatat Oleh</th><th>Aksi</th></tr></thead><tbody id="expenseRows"><tr data-row><td>29 Nov 2026</td><td><span class="badge blue">Listrik & Air</span></td><td>Tagihan listrik November</td><td><strong>Rp 1.100.000</strong></td><td>Admin Risa</td><td><button class="table-btn" data-toast="Konfirmasi hapus biaya dibuka.">Hapus</button></td></tr><tr data-row><td>27 Nov 2026</td><td><span class="badge purple">Transportasi</span></td><td>Pengiriman stok distributor</td><td><strong>Rp 650.000</strong></td><td>Admin Risa</td><td><button class="table-btn" data-toast="Konfirmasi hapus biaya dibuka.">Hapus</button></td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="reports">
+          <div class="page-head"><div><div class="eyebrow">Analisis</div><h1>Laporan</h1><p class="page-desc">Lihat rekap omzet, kunjungan, laba, dan biaya untuk evaluasi operasional.</p></div><button class="button secondary" data-toast="Laporan siap diekspor pada aplikasi asli.">↓ Ekspor Laporan</button></div>
+          <article class="card card-pad"><form class="toolbar" id="reportForm"><div class="toolbar-left"><div class="field"><label>Periode Laporan</label><select class="input" style="width:140px"><option>Bulanan</option><option>Harian</option><option>Tahunan</option></select></div><div class="field"><label>Tanggal Acuan</label><input class="input" type="date" value="2026-11-29"></div></div><button class="button" type="submit">↻ Tampilkan Laporan</button></form></article>
+          <div class="grid report-metrics" style="margin-top:15px">
+            <article class="card metric"><div class="metric-label">Omzet Penjualan</div><div class="metric-icon">Rp</div><div class="metric-value">Rp 48,2 jt</div><div class="metric-foot"><span>362 transaksi</span></div></article>
+            <article class="card metric"><div class="metric-label">Jumlah Kunjungan</div><div class="metric-icon">♙</div><div class="metric-value">362</div><div class="metric-foot"><span>Sesuai transaksi</span></div></article>
+            <article class="card metric"><div class="metric-label">Laba Kotor</div><div class="metric-icon">↗</div><div class="metric-value">Rp 12,4 jt</div><div class="metric-foot"><span>Harga jual − HPP</span></div></article>
+            <article class="card metric"><div class="metric-label">Biaya Operasional</div><div class="metric-icon" style="color:var(--amber);background:var(--amber-soft)">−</div><div class="metric-value">Rp 4,25 jt</div><div class="metric-foot"><span>Bulan terpilih</span></div></article>
+            <article class="card metric"><div class="metric-label">Laba Bersih</div><div class="metric-icon" style="color:var(--green);background:var(--green-soft)">✓</div><div class="metric-value">Rp 6,8 jt</div><div class="metric-foot"><span>Setelah biaya & pajak</span></div></article>
+          </div>
+          <article class="card card-pad" style="margin-top:15px"><div class="card-head"><div><h2 class="card-title">Rincian Periode</h2><p class="card-subtitle">Rekapitulasi penjualan harian selama periode bulanan.</p></div><button class="button secondary small" data-toast="Rincian laporan dibuka.">Lihat rincian metrik</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Transaksi</th><th>Omzet</th><th>Laba Kotor</th><th>Biaya Operasional</th><th>Laba Bersih</th></tr></thead><tbody><tr><td>29 Nov 2026</td><td>18</td><td>Rp 2.845.000</td><td>Rp 725.000</td><td>Rp 150.000</td><td><strong>Rp 482.000</strong></td></tr><tr><td>28 Nov 2026</td><td>21</td><td>Rp 3.125.000</td><td>Rp 810.000</td><td>Rp 0</td><td><strong>Rp 610.000</strong></td></tr><tr><td>27 Nov 2026</td><td>15</td><td>Rp 1.920.000</td><td>Rp 490.000</td><td>Rp 650.000</td><td><strong>−Rp 160.000</strong></td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section" data-view="excel">
+          <div class="page-head"><div><div class="eyebrow">Administrasi Data</div><h1>Impor / Ekspor Excel</h1><p class="page-desc">Pindahkan data katalog produk melalui workbook .xlsx dengan pratinjau dan validasi sebelum disimpan.</p></div><span class="badge purple">Khusus pemilik</span></div>
+          <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Ekspor Katalog Produk (.xlsx)</h2><p class="card-subtitle">Unduh seluruh produk aktif ke lembar Produk.</p></div><span class="drop-icon" style="margin:0">↓</span></div><div class="notice info">Workbook berisi produk aktif: kode barang, nama, kategori, satuan, harga, HPP, stok, dan batas minimum.</div><button class="button full" style="margin-top:14px" data-toast="File produk.xlsx akan diunduh pada aplikasi asli.">↓ Unduh produk.xlsx</button></article>
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Impor Produk dari Excel</h2><p class="card-subtitle">Pratinjau data dahulu, lalu konfirmasi untuk menerapkan perubahan.</p></div><span class="drop-icon" style="margin:0">↑</span></div><label class="dropzone"><input type="file" accept=".xlsx" hidden id="excelFile"><span><span class="drop-icon" style="margin:0 auto 9px">▧</span><strong style="display:block;font-size:10px">Pilih atau jatuhkan file .xlsx</strong><span class="card-subtitle" id="excelFileName">Maksimal 5 MB · hingga 5.000 baris data</span></span></label><div class="preview-steps"><span class="step done">1 · Pilih file</span><span class="step current">2 · Pratinjau</span><span class="step">3 · Simpan</span></div><button class="button full" id="previewExcel">Lihat Pratinjau Impor</button></article>
+          </div>
+          <article class="card card-pad" style="margin-top:15px"><div class="card-head"><div><h2 class="card-title">Ketentuan Format Workbook</h2><p class="card-subtitle">Header lembar pertama harus sesuai urutan berikut.</p></div><button class="button secondary small" data-toast="Template Excel akan diunduh pada aplikasi asli.">Unduh Template</button></div><div class="inline" style="flex-wrap:wrap;gap:6px"><code class="badge purple">kodeBarang</code><code class="badge purple">namaProduk</code><code class="badge purple">kategori</code><code class="badge purple">satuan</code><code class="badge purple">hargaBeli</code><code class="badge purple">hpp</code><code class="badge purple">hargaJual</code><code class="badge purple">stok</code><code class="badge purple">stokMinimum</code></div><div class="notice" style="margin-top:12px">Preview tidak menyimpan perubahan. Sistem mencocokkan kode barang, atau nama+kategori+satuan; data ambigu dan tidak valid harus diperbaiki sebelum commit. Maksimum 32 MB setelah dekompresi.</div></article>
+          <article class="card card-pad" style="margin-top:15px"><div class="card-head"><div><h2 class="card-title">Contoh Hasil Pratinjau</h2><p class="card-subtitle">Ringkasan tindakan yang akan dilakukan saat commit.</p></div><span class="badge green">Preview · belum disimpan</span></div><div class="table-wrap"><table><thead><tr><th>Baris</th><th>Nama Obat</th><th>Kode</th><th>Tindakan</th><th>Validasi</th></tr></thead><tbody><tr><td>2</td><td><strong>Paracetamol 500 mg</strong></td><td>OB-001</td><td><span class="badge blue">Update</span></td><td><span class="badge green">Valid</span></td></tr><tr><td>3</td><td><strong>Vitamin D3 1000 IU</strong></td><td>VT-021</td><td><span class="badge green">Create</span></td><td><span class="badge green">Valid</span></td></tr><tr><td>4</td><td><strong>Obat tanpa kode</strong></td><td>—</td><td><span class="badge amber">Ambiguous</span></td><td><span class="badge amber">Perlu ditinjau</span></td></tr></tbody></table></div><div class="form-actions"><button class="button" data-toast="Data valid dikomit dan audit impor dibuat pada aplikasi asli.">Konfirmasi & Simpan Data</button></div></article>
+        </section>
+
+        <section class="section" data-view="backup">
+          <div class="page-head"><div><div class="eyebrow">Keamanan Data</div><h1>Backup & Restore</h1><p class="page-desc">Buat salinan seluruh data apotek atau pulihkan database dari file backup.</p></div><span class="badge purple">Khusus pemilik</span></div>
+          <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Buat Backup Database</h2><p class="card-subtitle">Salin seluruh tabel agar dapat disimpan di lokasi aman.</p></div><span class="drop-icon" style="margin:0">↓</span></div><div class="list"><div class="list-row"><span class="list-title">Produk & persediaan</span><span class="badge green">Termasuk</span></div><div class="list-row"><span class="list-title">Penjualan & rincian transaksi</span><span class="badge green">Termasuk</span></div><div class="list-row"><span class="list-title">Pengguna & hash kata sandi</span><span class="badge amber">Sensitif</span></div><div class="list-row"><span class="list-title">Riwayat harga & biaya operasional</span><span class="badge green">Termasuk</span></div></div><div class="notice danger" style="margin-top:13px">File backup berisi hash kata sandi. Simpan dengan aman dan jangan bagikan ke pihak tidak tepercaya.</div><button class="button full" style="margin-top:13px" data-toast="File backup-apotek-risa.json siap diunduh pada aplikasi asli.">↓ Unduh Backup JSON</button></article>
+            <article class="card card-pad"><div class="card-head"><div><h2 class="card-title">Pulihkan dari Backup</h2><p class="card-subtitle">Restore akan mengganti semua data saat ini.</p></div><span class="drop-icon" style="margin:0;color:var(--amber);background:var(--amber-soft)">↑</span></div><label class="dropzone"><input type="file" accept=".json,application/json" hidden id="backupFile"><span><span class="drop-icon" style="margin:0 auto 9px">▤</span><strong style="display:block;font-size:10px">Pilih file backup .json</strong><span class="card-subtitle" id="backupFileName">Ukuran maksimum 25 MB</span></span></label><div class="field" style="margin-top:13px"><label>Ketik RESTORE untuk mengonfirmasi</label><input id="restoreConfirm" placeholder="RESTORE"></div><button class="button danger full" style="margin-top:12px" id="restoreButton">Pulihkan Database</button><p class="card-subtitle" style="text-align:center;margin-top:8px">Pastikan file berasal dari sumber tepercaya.</p></article>
+          </div>
+        </section>
+
+        <section class="section" data-view="users">
+          <div class="page-head"><div><div class="eyebrow">Akses Sistem</div><h1>Pengguna</h1><p class="page-desc">Kelola akun pemilik dan kasir, peran, serta status akses.</p></div><button class="button" data-modal="pengguna">＋ Tambah Pengguna</button></div>
+          <article class="card card-pad"><div class="toolbar"><div><h2 class="card-title">Daftar Pengguna Sistem</h2><p class="card-subtitle">Akun aktif dapat masuk menggunakan nama pengguna dan kata sandi.</p></div><div class="search-small"><input class="input search-input" data-filter="userRows" placeholder="Cari nama atau username..."></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="userRows"><tr data-row><td><strong>Admin Risa</strong></td><td>pemilik</td><td><span class="badge purple">PEMILIK</span></td><td><span class="badge green">Aktif</span></td><td>01 Nov 2026</td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit pengguna dibuka.">Edit</button><button class="table-btn" data-toast="Status akun diubah pada prototype.">Nonaktifkan</button></div></td></tr><tr data-row><td><strong>Siti Rahma</strong></td><td>siti.kasir</td><td><span class="badge blue">KASIR</span></td><td><span class="badge green">Aktif</span></td><td>03 Nov 2026</td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit pengguna dibuka.">Edit</button><button class="table-btn" data-toast="Status akun diubah pada prototype.">Nonaktifkan</button></div></td></tr><tr data-row><td><strong>Rina Putri</strong></td><td>rina.kasir</td><td><span class="badge blue">KASIR</span></td><td><span class="badge amber">Nonaktif</span></td><td>05 Nov 2026</td><td><div class="table-actions"><button class="table-btn" data-toast="Form edit pengguna dibuka.">Edit</button><button class="table-btn" data-toast="Status akun diubah pada prototype.">Aktifkan</button></div></td></tr></tbody></table></div>
+            <div class="notice info" style="margin-top:14px">PEMILIK mengakses semua modul. KASIR berfokus pada penjualan, katalog, dan riwayat transaksi.</div>
+          </article>
+        </section>
+
+        <section class="section" data-view="login">
+          <div class="login-wrap"><article class="card login-card"><div class="brand"><div class="brand-mark">+</div><div><div class="brand-name">Apotek Risa</div><div class="brand-caption">Sistem Informasi Apotek</div></div></div><h2>Selamat datang kembali</h2><p>Masuk untuk mengelola persediaan dan transaksi apotek.</p><form class="mock-form" data-success="Login berhasil pada prototype."><div class="field"><label>Username</label><input required placeholder="Masukkan username"></div><div class="field" style="margin-top:12px"><label>Kata Sandi</label><input required type="password" placeholder="Masukkan kata sandi"></div><button class="button full" style="margin-top:16px">Masuk ke Sistem</button></form><div class="footer-note">Prototype untuk kebutuhan presentasi UAS · data dummy</div></article></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
