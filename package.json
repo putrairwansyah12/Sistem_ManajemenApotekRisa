@@ -2,6 +2,7 @@
   "devDependencies": {
     "autoprefixer": "^10.6.2",
     "postcss": "^8.5.33",
+    "prisma": "^7.10.1",
     "tailwindcss": "^3.4.19"
   },
   "scripts": {
@@ -9,5 +10,9 @@
   },
   "prisma": {
     "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1"
   }
 }
