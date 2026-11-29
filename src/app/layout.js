@@ -3,6 +3,11 @@ import "./globals.css";
 export const metadata = {
   title: "Apotek Risa | Sistem Informasi Manajemen",
   description: "Pengelolaan persediaan, transaksi, dan laporan Apotek Risa.",
+  icons: {
+    icon: "/apotek-icon.png",
+    shortcut: "/apotek-icon.png",
+    apple: "/apotek-icon.png",
+  },
 };
 
 export const viewport = {
