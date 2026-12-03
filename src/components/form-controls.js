@@ -10,18 +10,16 @@ export function MetricCard({ title, value, note, icon: IconComponent, warning, s
       variants={itemVariants}
       {...cardHoverProps}
       onClick={onClick}
-      className={`p-4 rounded-2xl border text-left bg-white transition-all flex flex-col justify-between ${
-        selected
+      className={`p-4 rounded-2xl border text-left bg-white transition-all flex flex-col justify-between ${selected
           ? "border-[#5936A8] ring-2 ring-purple-500/20 shadow-xs"
           : "border-slate-200 hover:border-[#8B6AD9] shadow-2xs"
-      }`}
+        }`}
     >
       <div className="flex items-center justify-between mb-2">
         <span className="text-[11px] font-semibold text-slate-400">{title}</span>
         <div
-          className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-            warning ? "bg-amber-50 text-amber-600" : "bg-purple-50 text-[#5936A8]"
-          }`}
+          className={`w-7 h-7 rounded-lg flex items-center justify-center ${warning ? "bg-amber-50 text-amber-600" : "bg-purple-50 text-[#5936A8]"
+            }`}
         >
           <IconComponent size={15} />
         </div>
@@ -120,23 +118,21 @@ export function InventoryTabs({ activeTab, onSelect }) {
     <div className="flex items-center gap-2 border-b border-slate-200 pb-px">
       <button
         onClick={() => onSelect("products")}
-        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-          activeTab === "products"
+        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${activeTab === "products"
             ? "border-[#5936A8] text-[#5936A8]"
             : "border-transparent text-slate-500 hover:text-slate-800"
-        }`}
+          }`}
       >
         Katalog Obat
       </button>
       <button
         onClick={() => onSelect("expiry")}
-        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-          activeTab === "expiry"
+        className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${activeTab === "expiry"
             ? "border-[#5936A8] text-[#5936A8]"
             : "border-transparent text-slate-500 hover:text-slate-800"
-        }`}
+          }`}
       >
-        Monitoring Kedaluwarsa
+        Pantauan Kedaluwarsa
       </button>
     </div>
   );

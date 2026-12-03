@@ -25,7 +25,8 @@ export function ProductsTable({ products, money: formatMoney, onArchive, onPrice
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {products.map((p) => {
-            const isLow = p.stok <= p.stokMinimum;
+            const isEmpty = p.stok <= 0;
+            const isLow = !isEmpty && p.stok <= p.stokMinimum;
             return (
               <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                 <td className="py-3 px-3">
@@ -54,13 +55,17 @@ export function ProductsTable({ products, money: formatMoney, onArchive, onPrice
                 <td className="py-3 px-3 font-bold text-slate-800">{p.stok}</td>
                 <td className="py-3 px-3">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      isLow ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    }`}
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${isEmpty
+                        ? "bg-rose-50 text-rose-700 border border-rose-200"
+                        : isLow
+                          ? "bg-amber-50 text-amber-700 border border-amber-200"
+                          : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      }`}
                   >
-                    {isLow ? "Menipis" : "Tersedia"}
+                    {isEmpty ? "Habis" : isLow ? "Menipis" : "Tersedia"}
                   </span>
                 </td>
+
                 {owner && (
                   <td className="py-3 px-3 text-right">
                     <div className="inline-flex items-center gap-1">
@@ -181,9 +186,8 @@ export function StockTable({ records, date: formatDate }) {
               <td className="py-3 px-3 font-bold text-slate-900">{r.stokFisik}</td>
               <td className="py-3 px-3">
                 <span
-                  className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    r.selisih < 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
-                  }`}
+                  className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${r.selisih < 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
+                    }`}
                 >
                   {r.selisih > 0 ? `+${r.selisih}` : r.selisih}
                 </span>
@@ -228,19 +232,18 @@ export function ExpiryTable({ batches, date: formatDate }) {
               <td className="py-3 px-3 font-bold text-slate-900">{b.jumlah}</td>
               <td className="py-3 px-3">
                 <span
-                  className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                    b.status === "KEDALUWARSA"
+                  className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${b.status === "KEDALUWARSA"
                       ? "bg-rose-50 text-rose-700 border border-rose-200"
                       : b.status === "BATAS_RETUR"
-                      ? "bg-amber-50 text-amber-700 border border-amber-200"
-                      : "bg-purple-50 text-purple-700 border border-purple-200"
-                  }`}
+                        ? "bg-amber-50 text-amber-700 border border-amber-200"
+                        : "bg-purple-50 text-purple-700 border border-purple-200"
+                    }`}
                 >
                   {b.status === "KEDALUWARSA"
                     ? "Kedaluwarsa"
                     : b.status === "BATAS_RETUR"
-                    ? "Batas Retur ≤ 3 bln"
-                    : "Preventif ≤ 6 bln"}
+                      ? "Batas Retur ≤ 3 bln"
+                      : "Preventif ≤ 6 bln"}
                 </span>
               </td>
             </tr>
@@ -284,9 +287,8 @@ export function UsersTable({ users, ownerId, onEdit, onToggle, onDelete }) {
               </td>
               <td className="py-3 px-3">
                 <span
-                  className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                    u.aktif ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
-                  }`}
+                  className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${u.aktif ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                    }`}
                 >
                   {u.aktif ? "Aktif" : "Nonaktif"}
                 </span>

@@ -27,7 +27,7 @@ export function ExpiryScreen({
           className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
         >
           <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900">Terima Barang Masuk / Batch Baru</h2>
+            <h2 className="text-sm font-bold text-slate-900">Catat Barang Masuk (Batch Baru)</h2>
             <p className="text-xs text-slate-500">
               Catat nomor batch dan tanggal kedaluwarsa fisik obat yang diterima dari distributor.
             </p>
@@ -35,14 +35,14 @@ export function ExpiryScreen({
           <form onSubmit={receiveBatch} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Obat</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Produk</label>
                 <select
                   name="produkId"
                   required
                   defaultValue=""
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
                 >
-                  <option value="" disabled>Pilih obat dari katalog</option>
+                  <option value="" disabled>Pilih produk dari katalog</option>
                   {stockProducts.map((p) => (
                     <option value={p.id} key={p.id}>
                       {p.namaProduk}
@@ -63,7 +63,7 @@ export function ExpiryScreen({
                 className="px-5 py-2.5 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 <Plus size={15} />
-                <span>Simpan Barang Masuk</span>
+                <span>Catat Barang Masuk</span>
               </button>
             </div>
           </form>
@@ -77,8 +77,8 @@ export function ExpiryScreen({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Monitoring Batch & Batas Retur</h2>
-            <p className="text-xs text-slate-500">{filtered.length} batch dalam pemantauan sistem.</p>
+            <h2 className="text-sm font-bold text-slate-900">Pantauan Batch & Batas Retur</h2>
+            <p className="text-xs text-slate-500">{filtered.length} batch aktif dipantau.</p>
           </div>
           <div className="w-full sm:w-60">
             <TableSearch value={query} onChange={setQuery} placeholder="Cari nama atau batch..." />

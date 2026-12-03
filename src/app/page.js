@@ -143,9 +143,9 @@ function dateInputValue(value = new Date()) {
 function date(value) {
   return value
     ? new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(value))
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(value))
     : "—";
 }
 
@@ -943,8 +943,8 @@ export default function Home() {
       userEditor.mode === "edit"
         ? { nama: values.nama, username: values.username }
         : userEditor.mode === "owner-name"
-        ? { nama: values.nama }
-        : { password: values.password };
+          ? { nama: values.nama }
+          : { password: values.password };
     setBusy(true);
     try {
       await request(`/api/users/${userEditor.id}`, {
@@ -959,8 +959,8 @@ export default function Home() {
         userEditor.mode === "edit"
           ? "Data pengguna diperbarui."
           : userEditor.mode === "owner-name"
-          ? "Nama pemilik diperbarui."
-          : "Kata sandi pengguna diperbarui.";
+            ? "Nama pemilik diperbarui."
+            : "Kata sandi pengguna diperbarui.";
       flash(message);
       await loadScreen("users");
     } catch (error) {
@@ -1198,8 +1198,8 @@ export default function Home() {
     priceForm.hppSumber === "hargaBeli"
       ? "HPP produk masih 0; kalkulasi memakai harga beli database. HPP database tidak diubah saat simpan."
       : priceForm.hppSumber === "manual"
-      ? "HPP yang dimasukkan manual akan disimpan ke produk."
-      : "HPP diambil dari database.";
+        ? "HPP yang dimasukkan manual akan disimpan ke produk."
+        : "HPP diambil dari database.";
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex">
@@ -1214,9 +1214,8 @@ export default function Home() {
       {/* Sidebar - Clean Pure White with Purple Active Pill */}
       <aside
         id="main-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 lg:translate-x-0 ${
-          mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+          }`}
       >
         {/* Brand Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#F1F5F9] px-4 sm:px-5">
@@ -1286,19 +1285,17 @@ export default function Home() {
                           }
                         }}
                         aria-current={isSelected ? "page" : undefined}
-                        className={`group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${
-                          isSelected
-                            ? "bg-[#320080] text-white shadow-sm"
-                            : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
-                        }`}
+                        className={`group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${isSelected
+                          ? "bg-[#320080] text-white shadow-sm"
+                          : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
+                          }`}
                       >
                         <IconComponent
                           size={17}
-                          className={`shrink-0 transition-colors ${
-                            isSelected
-                              ? "text-[#FFE000]"
-                              : "text-[#8D7AAE] group-hover:text-[#5936A8]"
-                          }`}
+                          className={`shrink-0 transition-colors ${isSelected
+                            ? "text-[#FFE000]"
+                            : "text-[#8D7AAE] group-hover:text-[#5936A8]"
+                            }`}
                         />
                         <span className="min-w-0 truncate">{item.label}</span>
                       </button>
@@ -1365,8 +1362,12 @@ export default function Home() {
                 {summaryDetail
                   ? "Detail data ringkasan operasional apotek."
                   : screen === "dashboard"
-                  ? "Pantau performa penjualan, kondisi persediaan, dan transaksi apotek secara real-time."
-                  : `Kelola ${heading.toLocaleLowerCase("id-ID")} dengan data akurat dari database.`}
+                    ? "Pantauan penjualan harian, status stok obat, dan masa kedaluwarsa Apotek Risa."
+                    : screen === "products"
+                      ? "Atur katalog produk, harga jual, dan ketersediaan stok apotek."
+                      : screen === "expiry"
+                        ? "Catat penerimaan batch baru dan pantau masa kedaluwarsa stok apotek."
+                        : `Kelola ${heading.toLocaleLowerCase("id-ID")} dengan data akurat dari database.`}
               </p>
               <div className="mt-3 w-full max-w-xl">
                 <TableSearch
@@ -1375,8 +1376,8 @@ export default function Home() {
                   onSubmit={handleSearchSubmit}
                   placeholder={
                     screen === "dashboard"
-                      ? "Cari obat di katalog (tekan Enter)..."
-                      : "Cari pada halaman ini..."
+                      ? "Cari obat di katalog..."
+                      : "Cari obat, kategori, atau batch..."
                   }
                 />
               </div>

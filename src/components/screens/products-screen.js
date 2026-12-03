@@ -60,13 +60,13 @@ export function ProductsScreen({
           <form onSubmit={onCreateProduct} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <InputField name="namaProduk" label="Nama Obat" required />
-              <InputField name="kodeBarang" label="Kode Barang" placeholder="Contoh: OB-001" />
+              <InputField name="kodeBarang" label="Kode Produk" placeholder="Contoh: OB-001" />
               <InputField name="kategori" label="Kategori" placeholder="Contoh: Obat Bebas" required />
               <InputField name="satuan" label="Satuan" placeholder="Contoh: Strip, Botol" required />
               <InputField name="hargaBeli" label="Harga Beli / HPP" type="number" min="0" required />
               <InputField name="hargaJual" label="Harga Jual" type="number" min="0" required />
               <InputField name="stok" label="Stok Awal" type="number" min="0" required />
-              <InputField name="stokMinimum" label="Batas Stok Menipis" type="number" min="0" required />
+              <InputField name="stokMinimum" label="Stok Minimum" type="number" min="0" required />
             </div>
             <div className="flex justify-end pt-2">
               <button
@@ -75,7 +75,7 @@ export function ProductsScreen({
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-60"
               >
                 <Plus size={15} />
-                <span>Simpan Obat</span>
+                <span>Tambah Obat</span>
               </button>
             </div>
           </form>
@@ -98,13 +98,13 @@ export function ProductsScreen({
           <form onSubmit={onSaveProductEdit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <InputField name="namaProduk" label="Nama Obat" defaultValue={editingProduct.namaProduk} required />
-              <InputField name="kodeBarang" label="Kode Barang" defaultValue={editingProduct.kodeBarang || ""} />
+              <InputField name="kodeBarang" label="Kode Produk" defaultValue={editingProduct.kodeBarang || ""} />
               <InputField name="kategori" label="Kategori" defaultValue={editingProduct.kategori.nama} required />
               <InputField name="satuan" label="Satuan" defaultValue={editingProduct.satuan.kode} required />
               <InputField name="hargaBeli" label="Harga Beli" type="number" min="0" step="0.01" defaultValue={editingProduct.hargaBeli} required />
               <InputField name="hpp" label="HPP" type="number" min="0" step="0.01" defaultValue={editingProduct.hpp} required />
               <InputField name="hargaJual" label="Harga Jual" type="number" min="0" step="0.01" defaultValue={editingProduct.hargaJual} required />
-              <InputField name="stokMinimum" label="Batas Stok Menipis" type="number" min="0" step="1" defaultValue={editingProduct.stokMinimum} required />
+              <InputField name="stokMinimum" label="Stok Minimum" type="number" min="0" step="1" defaultValue={editingProduct.stokMinimum} required />
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -137,10 +137,12 @@ export function ProductsScreen({
             <h2 className="text-sm font-bold text-slate-900">
               {summaryDetail === "lowStock" ? "Produk Stok Menipis" : "Katalog Obat & Persediaan"}
             </h2>
-            <p className="text-xs text-slate-500">Tersedia {filtered.length} produk di sistem.</p>
+            <p className="text-xs text-slate-500">
+              Total {Number(filtered.length || 0).toLocaleString("id-ID")} produk terdaftar.
+            </p>
           </div>
           <div className="w-full sm:w-64">
-            <TableSearch value={query} onChange={onQueryChange} placeholder="Cari nama atau kode obat..." />
+            <TableSearch value={query} onChange={onQueryChange} placeholder="Cari nama atau kode produk..." />
           </div>
         </div>
 

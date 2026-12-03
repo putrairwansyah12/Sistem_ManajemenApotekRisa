@@ -106,7 +106,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           <div>
             <div className="flex items-center justify-between text-slate-400 mb-3">
               <span className="text-[11px] font-semibold text-purple-700 uppercase tracking-wider">
-                Monitoring
+                Kedaluwarsa
               </span>
               <span className="text-slate-300 group-hover:text-[#5936A8] transition-colors">•••</span>
             </div>
@@ -119,7 +119,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
             </h3>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>≤ 3 bln retur: {dashboard.returnWindowCount} batch</span>
+            <span>Siap retur (≤ 3 bln): {dashboard.returnWindowCount} batch</span>
             <span className="text-[#5936A8] font-bold group-hover:underline">Kelola batch →</span>
           </div>
         </motion.div>
@@ -135,13 +135,13 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Transaksi Terkini</h3>
-              <p className="text-xs text-slate-500">Aktivitas penjualan kasir yang tercatat di database.</p>
+              <p className="text-xs text-slate-500">Daftar transaksi penjualan terbaru di kasir.</p>
             </div>
             <button
               onClick={onGoToSales}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-[#5936A8] text-xs font-bold rounded-xl transition-colors"
             >
-              <span>+ Kasir Baru</span>
+              <span>+ Transaksi Baru</span>
             </button>
           </div>
 
