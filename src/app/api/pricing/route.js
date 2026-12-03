@@ -22,15 +22,25 @@ export async function POST(request) {
       const simpan = body.simpan === true;
       const simpanHpp = body.simpanHpp === true;
 
-      const productIds = body.items.map((item) => Number(item.produkId));
-      if (productIds.some((id) => !Number.isInteger(id) || id < 1)) {
+      const items = body.items.map((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          throw new ApiError("Terdapat produk yang tidak valid dalam daftar massal.");
+        }
+        const produkId = Number(item.produkId);
+        if (!Number.isInteger(produkId) || produkId < 1) {
+          throw new ApiError("Terdapat produk yang tidak valid dalam daftar massal.");
+        }
+        return { ...item, produkId };
+      });
+      const productIds = items.map((item) => item.produkId);
+      if (new Set(productIds).size !== productIds.length) {
         throw new ApiError("Terdapat produk yang tidak valid dalam daftar massal.");
       }
 
-      // If only previewing without saving
-      if (!simpan) {
-        const previewResults = body.items.map((item) => {
-          const calc = calculatePrice({
+      const calculations = items.map((item) => {
+        let calculation;
+        try {
+          calculation = calculatePrice({
             hpp: Number(item.hpp || 0),
             persenBiayaAdmin: params.persenBiayaAdmin,
             persenPajak: params.persenPajak,
@@ -39,9 +49,17 @@ export async function POST(request) {
             biayaGratisOngkir: params.biayaGratisOngkir,
             persenTargetLaba: params.persenTargetLaba,
           });
-          return { produkId: item.produkId, calculation: calc };
-        });
-        return Response.json({ calculations: previewResults });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError) {
+            throw new ApiError(`Kalkulasi produk ${item.produkId} gagal: ${error.message}`);
+          }
+          throw error;
+        }
+        return { produkId: item.produkId, calculation };
+      });
+
+      if (!simpan) {
+        return Response.json({ calculations });
       }
 
       // Save bulk prices in transaction
@@ -51,27 +69,13 @@ export async function POST(request) {
           select: { id: true, hargaJual: true, hpp: true, namaProduk: true },
         });
         const currentMap = new Map(currentProducts.map((p) => [p.id, p]));
+        if (currentMap.size !== productIds.length) {
+          throw new ApiError("Satu atau lebih produk tidak tersedia.", 404);
+        }
 
-        let updatedCount = 0;
-
-        for (const item of body.items) {
+        for (const item of calculations) {
           const current = currentMap.get(item.produkId);
-          if (!current) continue;
-
-          let calc;
-          try {
-            calc = calculatePrice({
-              hpp: Number(item.hpp || 0),
-              persenBiayaAdmin: params.persenBiayaAdmin,
-              persenPajak: params.persenPajak,
-              biayaPengemasan: params.biayaPengemasan,
-              biayaLayanan: params.biayaLayanan,
-              biayaGratisOngkir: params.biayaGratisOngkir,
-              persenTargetLaba: params.persenTargetLaba,
-            });
-          } catch {
-            continue; // Skip items that fail calculation constraints
-          }
+          const calc = item.calculation;
 
           const savedCalc = await tx.kalkulasiHarga.create({
             data: {
@@ -114,11 +118,9 @@ export async function POST(request) {
               },
             });
           }
-
-          updatedCount++;
         }
 
-        return { count: updatedCount };
+        return { count: calculations.length };
       });
 
       return Response.json({ success: true, count: result.count });
