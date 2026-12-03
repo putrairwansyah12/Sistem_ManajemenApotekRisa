@@ -79,7 +79,7 @@ export function PasswordField({ label, name, minLength, required, show, onToggle
   );
 }
 
-export function TableSearch({ value, onChange, placeholder = "Cari data..." }) {
+export function TableSearch({ value, onChange, onSubmit, placeholder = "Cari data..." }) {
   return (
     <div className="group relative w-full">
       <Search
@@ -91,6 +91,12 @@ export function TableSearch({ value, onChange, placeholder = "Cari data..." }) {
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && onSubmit) {
+            event.preventDefault();
+            onSubmit();
+          }
+        }}
         placeholder={placeholder}
         aria-label={placeholder}
         className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-10 text-sm text-slate-700 placeholder:text-slate-400 transition-all focus:border-[#5936A8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100/70"

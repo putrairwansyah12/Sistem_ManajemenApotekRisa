@@ -458,6 +458,13 @@ export default function Home() {
     }
   }
 
+  function handleSearchSubmit() {
+    if (screen !== "dashboard" || !query.trim()) return;
+    setSummaryDetail(null);
+    setScreen("products");
+    loadScreen("products");
+  }
+
   function selectInventoryTab(tab) {
     setSummaryDetail(null);
     setQuery("");
@@ -1161,10 +1168,6 @@ export default function Home() {
 
           <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>© Apotek Risa</span>
-            <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Sistem Online
-            </span>
           </div>
         </motion.div>
 
@@ -1369,7 +1372,12 @@ export default function Home() {
                 <TableSearch
                   value={query}
                   onChange={handleSearchChange}
-                  placeholder="Cari pada halaman ini..."
+                  onSubmit={handleSearchSubmit}
+                  placeholder={
+                    screen === "dashboard"
+                      ? "Cari obat di katalog (tekan Enter)..."
+                      : "Cari pada halaman ini..."
+                  }
                 />
               </div>
             </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
 import {
@@ -35,10 +35,9 @@ export function ProductsScreen({
   const pageStart = (activePage - 1) * PRODUCTS_PER_PAGE;
   const pageProducts = filtered.slice(pageStart, pageStart + PRODUCTS_PER_PAGE);
 
-  function handleQueryChange(value) {
+  useEffect(() => {
     setPage(1);
-    onQueryChange(value);
-  }
+  }, [query]);
 
   return (
     <div className="space-y-6">
@@ -141,7 +140,7 @@ export function ProductsScreen({
             <p className="text-xs text-slate-500">Tersedia {filtered.length} produk di sistem.</p>
           </div>
           <div className="w-full sm:w-64">
-            <TableSearch value={query} onChange={handleQueryChange} placeholder="Cari nama atau kode obat..." />
+            <TableSearch value={query} onChange={onQueryChange} placeholder="Cari nama atau kode obat..." />
           </div>
         </div>
 
