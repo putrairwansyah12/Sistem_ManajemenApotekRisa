@@ -9,7 +9,6 @@ import {
   InventoryTabs,
   MetricCard,
   PasswordField,
-  TableSearch,
 } from "../components/form-controls";
 import {
   ExpensesTable,
@@ -456,13 +455,6 @@ export default function Home() {
         query: value,
       });
     }
-  }
-
-  function handleSearchSubmit() {
-    if (screen !== "dashboard" || !query.trim()) return;
-    setSummaryDetail(null);
-    setScreen("products");
-    loadScreen("products");
   }
 
   function selectInventoryTab(tab) {
@@ -1369,18 +1361,6 @@ export default function Home() {
                         ? "Catat penerimaan batch baru dan pantau masa kedaluwarsa stok apotek."
                         : `Kelola ${heading.toLocaleLowerCase("id-ID")} dengan data akurat dari database.`}
               </p>
-              <div className="mt-3 w-full max-w-xl">
-                <TableSearch
-                  value={query}
-                  onChange={handleSearchChange}
-                  onSubmit={handleSearchSubmit}
-                  placeholder={
-                    screen === "dashboard"
-                      ? "Cari obat di katalog..."
-                      : "Cari obat, kategori, atau batch..."
-                  }
-                />
-              </div>
             </div>
             <div className="flex items-center gap-2 self-start">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 shadow-2xs">
