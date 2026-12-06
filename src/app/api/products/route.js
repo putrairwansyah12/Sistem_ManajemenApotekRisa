@@ -1,4 +1,5 @@
 import { ApiError, apiError, jsonBody, requireUser } from "../../../lib/auth";
+import { LOW_STOCK_THRESHOLD } from "../../../lib/product-stock";
 import { prisma } from "../../../lib/prisma";
 
 const productInclude = { kategori: true, satuan: true };
@@ -26,7 +27,7 @@ export async function POST(request) {
     const kategoriNama = typeof body.kategori === "string" ? body.kategori.trim() : "";
     const satuanKode = typeof body.satuan === "string" ? body.satuan.trim() : "";
     const kodeBarang = typeof body.kodeBarang === "string" ? body.kodeBarang.trim() : "";
-    const numbers = ["hargaBeli", "hargaJual", "stok", "stokMinimum"].map((key) => Number(body[key]));
+    const numbers = ["hargaBeli", "hargaJual", "stok"].map((key) => Number(body[key]));
 
     if (!namaProduk || namaProduk.length > 200 || !kategoriNama || kategoriNama.length > 50 || !satuanKode || satuanKode.length > 20) {
       throw new ApiError("Nama obat, kategori, dan satuan wajib diisi.");
@@ -34,7 +35,7 @@ export async function POST(request) {
     if (kodeBarang.length > 30 || numbers.some((value) => !Number.isFinite(value) || value < 0)) {
       throw new ApiError("Kode atau nilai harga/stok tidak valid.");
     }
-    if (![numbers[2], numbers[3]].every(Number.isInteger)) throw new ApiError("Stok harus berupa bilangan bulat.");
+    if (!Number.isInteger(numbers[2])) throw new ApiError("Stok harus berupa bilangan bulat.");
 
     const product = await prisma.$transaction(async (tx) => {
       const kategori = await tx.kategoriObat.upsert({
@@ -57,7 +58,7 @@ export async function POST(request) {
           hpp: numbers[0],
           hargaJual: numbers[1],
           stok: numbers[2],
-          stokMinimum: numbers[3],
+          stokMinimum: LOW_STOCK_THRESHOLD,
         },
         include: productInclude,
       });

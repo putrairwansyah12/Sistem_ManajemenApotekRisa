@@ -8,6 +8,7 @@ import {
 } from "../form-controls";
 import { ProductsTable } from "../data-tables";
 import { itemVariants } from "../motion-presets";
+import { LOW_STOCK_THRESHOLD } from "../../lib/product-stock";
 
 const PRODUCTS_PER_PAGE = 50;
 
@@ -66,7 +67,7 @@ export function ProductsScreen({
               <InputField name="hargaBeli" label="Harga Beli / HPP" type="number" min="0" required />
               <InputField name="hargaJual" label="Harga Jual" type="number" min="0" required />
               <InputField name="stok" label="Stok Awal" type="number" min="0" required />
-              <InputField name="stokMinimum" label="Stok Minimum" type="number" min="0" required />
+              <p className="self-center text-xs text-slate-500">Status menipis jika stok {LOW_STOCK_THRESHOLD} atau kurang.</p>
             </div>
             <div className="flex justify-end pt-2">
               <button
@@ -104,7 +105,7 @@ export function ProductsScreen({
               <InputField name="hargaBeli" label="Harga Beli" type="number" min="0" step="0.01" defaultValue={editingProduct.hargaBeli} required />
               <InputField name="hpp" label="HPP" type="number" min="0" step="0.01" defaultValue={editingProduct.hpp} required />
               <InputField name="hargaJual" label="Harga Jual" type="number" min="0" step="0.01" defaultValue={editingProduct.hargaJual} required />
-              <InputField name="stokMinimum" label="Stok Minimum" type="number" min="0" step="1" defaultValue={editingProduct.stokMinimum} required />
+              <p className="self-center text-xs text-slate-500">Status menipis jika stok {LOW_STOCK_THRESHOLD} atau kurang.</p>
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

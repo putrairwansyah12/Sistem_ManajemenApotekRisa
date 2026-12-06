@@ -56,19 +56,13 @@ export function ReceiptModal({ sale, onPrint, onClose }) {
             <p className="text-slate-400">==============================</p>
           </div>
 
-          <div className="space-y-1 text-[10px]">
-            <div className="flex justify-between">
-              <span>No. Transaksi</span>
-              <span className="font-bold">{sale.kodeTransaksi}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tanggal</span>
-              <span>{transactionDate}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Pelanggan</span>
-              <span>UMUM</span>
-            </div>
+          <div className="grid grid-cols-[88px_1fr] gap-x-2 gap-y-1 text-[10px]">
+            <span>No. Transaksi</span>
+            <span className="font-bold">{sale.kodeTransaksi}</span>
+            <span>Tanggal</span>
+            <span>{transactionDate}</span>
+            <span>Pelanggan</span>
+            <span>UMUM</span>
           </div>
 
           <div className="border-t border-b border-dashed border-slate-300 py-2 space-y-1.5">

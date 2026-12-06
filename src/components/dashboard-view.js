@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { AlertCircle, AlertTriangle, ArrowDownLeft, ArrowRight, Clock, Package, ReceiptText, ShieldCheck, TrendingDown } from "lucide-react";
 import { cardHoverProps, itemVariants } from "./motion-presets";
+import { LOW_STOCK_THRESHOLD } from "../lib/product-stock";
 
 export function DashboardView({ dashboard, money: formatMoney, date: formatDate, onMetricClick, onGoToSales, onReceipt }) {
   if (!dashboard) {
@@ -220,7 +221,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
                     {product.namaProduk}
                   </span>
                   <span className="text-[11px] text-slate-500 block">
-                    Sisa: <b className="text-rose-600">{product.stok}</b> {product.satuan.kode} (Min: {product.stokMinimum})
+                    Sisa: <b className="text-rose-600">{product.stok}</b> {product.satuan.kode} (Batas menipis: {LOW_STOCK_THRESHOLD})
                   </span>
                 </div>
                 <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">

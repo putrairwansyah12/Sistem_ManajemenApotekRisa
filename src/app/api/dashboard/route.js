@@ -1,5 +1,6 @@
 import { apiError, requireUser } from "../../../lib/auth";
 import { getExpiryThresholds } from "../../../lib/expiry";
+import { isLowStock } from "../../../lib/product-stock";
 import { prisma } from "../../../lib/prisma";
 
 export async function GET() {
@@ -17,7 +18,7 @@ export async function GET() {
       }),
       prisma.produk.findMany({
         where: { aktif: true },
-        select: { id: true, namaProduk: true, stok: true, stokMinimum: true, satuan: { select: { kode: true } } },
+        select: { id: true, namaProduk: true, stok: true, satuan: { select: { kode: true } } },
       }),
       prisma.batchProduk.count({
         where: { jumlah: { gt: 0 }, tanggalKedaluwarsa: { gte: start, lte: preventifEnd }, produk: { aktif: true } },
@@ -36,9 +37,9 @@ export async function GET() {
       todayRevenue: todaySales._sum.total || 0,
       todayTransactions: todaySales._count._all,
       productCount: activeProducts.length,
-      lowStockCount: activeProducts.filter((product) => product.stok <= product.stokMinimum).length,
+      lowStockCount: activeProducts.filter((product) => isLowStock(product.stok)).length,
       lowStockProducts: activeProducts
-        .filter((product) => product.stok <= product.stokMinimum)
+        .filter((product) => isLowStock(product.stok))
         .sort((a, b) => a.stok - b.stok)
         .slice(0, 8),
       expiringCount,

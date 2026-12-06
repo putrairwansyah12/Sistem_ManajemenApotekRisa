@@ -1,4 +1,5 @@
 import { Archive, Edit2, Eye, Printer, Trash2 } from "lucide-react";
+import { isLowStock } from "../lib/product-stock";
 
 export const reportMetricLabels = {
   omzet: "Omzet",
@@ -26,7 +27,7 @@ export function ProductsTable({ products, money: formatMoney, onArchive, onPrice
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {products.map((p) => {
             const isEmpty = p.stok <= 0;
-            const isLow = !isEmpty && p.stok <= p.stokMinimum;
+            const isLow = !isEmpty && isLowStock(p.stok);
             return (
               <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                 <td className="py-3 px-3">

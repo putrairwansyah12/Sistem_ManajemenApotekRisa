@@ -37,6 +37,7 @@ import { StockScreen } from "../components/screens/stock-screen";
 import { ExpiryScreen } from "../components/screens/expiry-screen";
 import { BackupScreen } from "../components/screens/backup-screen";
 import { UsersScreen } from "../components/screens/users-screen";
+import { isLowStock } from "../lib/product-stock";
 import {
   LayoutDashboard,
   Package,
@@ -395,7 +396,7 @@ export default function Home() {
   const filtered = useMemo(() => {
     let result = data;
     if (screen === "products" && summaryDetail === "lowStock") {
-      result = result.filter((item) => item.stok <= item.stokMinimum);
+      result = result.filter((item) => isLowStock(item.stok));
     } else if (screen === "history" && summaryDetail === "todayRevenue") {
       const today = dateInputValue();
       result = result.filter((item) => dateInputValue(new Date(item.tanggal)) === today);
