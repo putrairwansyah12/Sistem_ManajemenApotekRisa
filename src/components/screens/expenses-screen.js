@@ -41,7 +41,18 @@ export function ExpensesScreen({
             />
             <InputField name="kategori" label="Kategori Biaya" placeholder="Contoh: Listrik, Sewa, Gaji" required />
             <InputField name="deskripsi" label="Keterangan Pengeluaran" placeholder="Contoh: Tagihan Listrik PLN" required />
-            <InputField name="jumlah" label="Jumlah Biaya (Rp)" type="number" min="0.01" step="0.01" required />
+            <div>
+              <InputField
+                name="jumlah"
+                label="Jumlah Biaya (ribuan Rp)"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Contoh: 100"
+                required
+              />
+              <p className="mt-1.5 text-[11px] text-slate-400">100 akan disimpan sebagai Rp 100.000.</p>
+            </div>
           </div>
           <div className="flex justify-end">
             <button

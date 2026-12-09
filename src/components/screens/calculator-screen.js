@@ -5,6 +5,11 @@ import { itemVariants } from "../motion-presets";
 import { getCalculatorHpp } from "../../lib/pricing";
 
 export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductIds, priceForm, changePriceInput, data, selectedPriceProduct, money, bulkSearchQuery, setBulkSearchQuery, bulkAvailableProducts, setSelectedBulkProductIds, bulkCategoryFilter, setBulkCategoryFilter, pricingCategories, priceSourceNote, priceError, priceResult, priceDraft, busy, saveSuggestedPrice, bulkCalculations, saveBulkSuggestedPrices }) {
+  const validBulkCount = bulkCalculations.filter((item) => item.calc).length;
+  const bulkCalculationErrors = [...new Set(
+    bulkCalculations.map((item) => item.error).filter(Boolean)
+  )];
+
   return (
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Left Column: Form & Product Selection */}
@@ -318,13 +323,20 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                                           {money(item.product.hargaJual)}
                                         </td>
                                         <td className="py-2 px-2.5 text-right font-extrabold text-[#5936A8]">
-                                          {item.calc ? money(item.calc.hargaJual) : "Error"}
+                                          {item.calc ? money(item.calc.hargaJual) : (
+                                            <span title={item.error}>Error</span>
+                                          )}
                                         </td>
                                       </tr>
                                     ))}
                                   </tbody>
                                 </table>
                               </div>
+                              {bulkCalculationErrors.map((error) => (
+                                <p key={error} role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                                  Perhitungan gagal: {error}
+                                </p>
+                              ))}
                             </div>
                           ) : (
                             <div className="py-16 text-center text-slate-400 text-xs">
@@ -340,12 +352,12 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                         <div className="pt-3 border-t border-slate-100">
                           <button
                             type="button"
-                            disabled={busy || bulkCalculations.length === 0}
+                            disabled={busy || validBulkCount === 0}
                             onClick={saveBulkSuggestedPrices}
                             className="w-full py-2.5 px-4 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                           >
                             <Check size={15} />
-                            <span>Terapkan Harga ke {bulkCalculations.length} Obat Terpilih</span>
+                            <span>Terapkan Harga ke {validBulkCount} Obat Terpilih</span>
                           </button>
                         </div>
                       </div>

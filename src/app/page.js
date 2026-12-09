@@ -38,6 +38,7 @@ import { ExpiryScreen } from "../components/screens/expiry-screen";
 import { BackupScreen } from "../components/screens/backup-screen";
 import { UsersScreen } from "../components/screens/users-screen";
 import { isLowStock } from "../lib/product-stock";
+import { parseCashAmount } from "../lib/cash-amount";
 import {
   LayoutDashboard,
   Package,
@@ -996,12 +997,28 @@ export default function Home() {
   }
 
   async function checkout() {
+    const potongan =
+      saleSettings.potongan === "" ? 0 : parseCashAmount(saleSettings.potongan);
+    if (potongan === null) {
+      flash("Format diskon tidak valid. Gunakan angka biasa atau titik pemisah ribuan.");
+      return;
+    }
+    const subtotal = cart.reduce(
+      (sum, item) => sum + Number(item.product.hargaJual) * item.quantity,
+      0
+    );
+    if (potongan > subtotal) {
+      flash("Diskon tidak boleh melebihi subtotal penjualan.");
+      return;
+    }
+
     setBusy(true);
     try {
       const { sale } = await request("/api/sales", {
         method: "POST",
         body: JSON.stringify({
           ...saleSettings,
+          potongan,
           items: cart.map(({ id, quantity }) => ({ produkId: id, jumlah: quantity })),
         }),
       });

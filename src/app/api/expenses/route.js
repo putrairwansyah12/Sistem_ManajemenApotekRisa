@@ -1,21 +1,17 @@
 import { ApiError, apiError, jsonBody, requireUser } from "../../../lib/auth";
+import { parseExpenseAmount } from "../../../lib/expense-amount";
 import { getFinancePeriodRange, parseBusinessDate } from "../../../lib/finance";
 import { prisma } from "../../../lib/prisma";
 
-const MAX_AMOUNT = 999999999999.99;
-
 function expenseAmount(value) {
-  if ((typeof value !== "number" && typeof value !== "string") || (typeof value === "string" && !value.trim())) {
-    throw new ApiError("Jumlah biaya wajib berupa angka.");
+  try {
+    return parseExpenseAmount(value);
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new ApiError(error.message);
+    }
+    throw error;
   }
-  const jumlah = Number(value);
-  const validPrecision = typeof value === "string"
-    ? /^\d+(?:\.\d{1,2})?$/.test(value.trim())
-    : Number.isFinite(jumlah) && Math.abs(jumlah - Number(jumlah.toFixed(2))) <= 0.0001;
-  if (!Number.isFinite(jumlah) || jumlah <= 0 || jumlah > MAX_AMOUNT || !validPrecision) {
-    throw new ApiError("Jumlah biaya harus lebih dari nol dan maksimal dua angka desimal.");
-  }
-  return jumlah;
 }
 
 function requestDate(value) {

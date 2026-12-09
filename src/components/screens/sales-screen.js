@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { TableSearch } from "../form-controls";
 import { itemVariants } from "../motion-presets";
+import { parseCashAmount } from "../../lib/cash-amount";
 
 export function SalesScreen({
   filtered,
@@ -21,6 +23,27 @@ export function SalesScreen({
   changeSaleSetting,
   checkout,
 }) {
+  const [cashReceived, setCashReceived] = useState("");
+  const subtotal = cart.reduce(
+    (sum, item) => sum + Number(item.product.hargaJual) * item.quantity,
+    0
+  );
+  const parsedDiscount =
+    saleSettings.potongan === "" ? 0 : parseCashAmount(saleSettings.potongan);
+  const invalidDiscountAmount = parsedDiscount === null;
+  const discountExceedsSubtotal = parsedDiscount !== null && parsedDiscount > subtotal;
+  const totalPayment = Math.max(0, subtotal - (parsedDiscount ?? 0));
+  const parsedCashReceived = parseCashAmount(cashReceived);
+  const invalidCashAmount = cashReceived.trim() !== "" && parsedCashReceived === null;
+  const cashDifference =
+    parsedCashReceived !== null
+      ? parsedCashReceived - totalPayment
+      : null;
+
+  useEffect(() => {
+    if (!cart.length || saleSettings.jenis !== "OFFLINE") setCashReceived("");
+  }, [cart.length, saleSettings.jenis]);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left Column: Product Picker */}
@@ -209,34 +232,63 @@ export function SalesScreen({
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Diskon / Potongan</label>
             <input
               name="potongan"
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="numeric"
               value={saleSettings.potongan}
               onChange={changeSaleSetting}
+              placeholder="Contoh: 10.000"
               className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
             />
+            {(invalidDiscountAmount || discountExceedsSubtotal) && (
+              <p className="mt-1 text-[10px] text-rose-600">
+                {invalidDiscountAmount
+                  ? "Format diskon tidak valid. Gunakan contoh 10.000 atau 10000."
+                  : "Diskon tidak boleh melebihi subtotal."}
+              </p>
+            )}
           </div>
+          {cart.length > 0 && saleSettings.jenis === "OFFLINE" && (
+            <div className="col-span-2">
+              <label htmlFor="cash-received" className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Uang Dibayar (Rp)
+              </label>
+              <input
+                id="cash-received"
+                type="text"
+                inputMode="numeric"
+                value={cashReceived}
+                onChange={(event) => setCashReceived(event.target.value)}
+                placeholder="Contoh: 200.000"
+                className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+              />
+              <p className={`mt-1 text-[10px] ${invalidCashAmount ? "text-rose-600" : "text-slate-400"}`}>
+                {invalidCashAmount
+                  ? "Format tidak valid. Gunakan contoh 200.000 atau 200000."
+                  : "Masukkan angka biasa atau gunakan titik pemisah ribuan."}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Total Amount */}
         <div className="pt-4 border-t border-slate-200 flex items-baseline justify-between">
           <span className="text-xs font-medium text-slate-500">Total Pembayaran</span>
-          <span className="text-xl font-bold text-slate-900">
-            {money(
-              Math.max(
-                0,
-                cart.reduce(
-                  (sum, item) => sum + Number(item.product.hargaJual) * item.quantity,
-                  0
-                ) - Number(saleSettings.potongan || 0)
-              )
-            )}
-          </span>
+          <span className="text-xl font-bold text-slate-900">{money(totalPayment)}</span>
         </div>
 
+        {cart.length > 0 && saleSettings.jenis === "OFFLINE" && cashDifference !== null && (
+          <div
+            className={`flex items-baseline justify-between text-sm font-bold ${
+              cashDifference < 0 ? "text-rose-600" : "text-emerald-700"
+            }`}
+          >
+            <span>{cashDifference < 0 ? "Kurang Bayar" : "Kembalian"}</span>
+            <span>{money(Math.abs(cashDifference))}</span>
+          </div>
+        )}
+
         <button
-          disabled={!cart.length || busy}
+          disabled={!cart.length || busy || invalidDiscountAmount || discountExceedsSubtotal}
           onClick={checkout}
           className="w-full py-2.5 bg-[#5936A8] hover:bg-[#472985] active:scale-[0.99] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-40 flex items-center justify-center gap-2"
         >

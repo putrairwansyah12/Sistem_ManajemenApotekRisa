@@ -24,8 +24,8 @@ export function ReceiptModal({ sale, onPrint, onClose }) {
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between no-print border-b border-slate-100 pb-3">
+      <div className="w-full max-w-sm max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain bg-white rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between no-print border-b border-slate-100 bg-white pb-3">
           <span className="text-xs font-bold text-slate-800">Pratinjau Struk Kasir</span>
           <div className="flex items-center gap-2">
             <button
