@@ -123,6 +123,13 @@ function UnitToggleInput({ label, name, modeName, mode, value, onChange, onModeC
 }
 
 export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductIds, priceForm, changePriceInput, changePriceUnitMode, data, selectedPriceProduct, money, bulkSearchQuery, setBulkSearchQuery, bulkAvailableProducts, setSelectedBulkProductIds, bulkCategoryFilter, setBulkCategoryFilter, pricingCategories, priceSourceNote, priceError, priceResult, priceDraft, busy, saveSuggestedPrice, bulkCalculations, saveBulkSuggestedPrices }) {
+  const validBulkCount = bulkCalculations.filter((item) => item.calc).length;
+  const bulkCalculationErrors = [...new Set(
+    bulkCalculations
+      .filter((item) => item.error)
+      .map((item) => item.error)
+  )];
+
   return (
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Left Column: Form & Product Selection */}
