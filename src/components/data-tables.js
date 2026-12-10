@@ -1,4 +1,6 @@
-import { Archive, Edit2, Eye, Printer, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Archive, Check, Edit2, Eye, Printer, Trash2, X } from "lucide-react";
+import { getJakartaDate } from "../lib/finance";
 import { isLowStock } from "../lib/product-stock";
 
 export const reportMetricLabels = {
@@ -105,7 +107,28 @@ export function ProductsTable({ products, money: formatMoney, onArchive, onPrice
   );
 }
 
-export function SalesTable({ sales, money: formatMoney, date: formatDate, onReceipt }) {
+export function SalesTable({
+  sales,
+  money: formatMoney,
+  date: formatDate,
+  onReceipt,
+  canEditSaleDate = false,
+  onSaleDateChange,
+}) {
+  const [editingSaleId, setEditingSaleId] = useState(null);
+  const [draftDate, setDraftDate] = useState("");
+  const [savingDate, setSavingDate] = useState(false);
+
+  async function saveDate(sale) {
+    if (!draftDate || savingDate || !onSaleDateChange) return;
+    setSavingDate(true);
+    try {
+      if (await onSaleDateChange(sale, draftDate)) setEditingSaleId(null);
+    } finally {
+      setSavingDate(false);
+    }
+  }
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-xs whitespace-nowrap">
@@ -124,7 +147,57 @@ export function SalesTable({ sales, money: formatMoney, date: formatDate, onRece
           {sales.map((sale) => (
             <tr key={sale.id} className="hover:bg-slate-50/70 transition-colors">
               <td className="py-3 px-3 font-bold text-slate-900">{sale.kodeTransaksi}</td>
-              <td className="py-3 px-3 text-slate-500">{formatDate(sale.tanggal)}</td>
+              <td className="py-3 px-3 text-slate-500">
+                {canEditSaleDate && editingSaleId === sale.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="date"
+                      value={draftDate}
+                      onChange={(event) => setDraftDate(event.target.value)}
+                      aria-label={`Tanggal transaksi ${sale.kodeTransaksi}`}
+                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700 focus:border-[#5936A8] focus:outline-none focus:ring-2 focus:ring-purple-100"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveDate(sale)}
+                      disabled={savingDate || !draftDate}
+                      aria-label={`Simpan tanggal transaksi ${sale.kodeTransaksi}`}
+                      title="Simpan tanggal"
+                      className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingSaleId(null)}
+                      disabled={savingDate}
+                      aria-label={`Batal ubah tanggal transaksi ${sale.kodeTransaksi}`}
+                      title="Batal"
+                      className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span>{formatDate(sale.tanggal)}</span>
+                    {canEditSaleDate && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftDate(getJakartaDate(new Date(sale.tanggal)));
+                          setEditingSaleId(sale.id);
+                        }}
+                        aria-label={`Ubah tanggal transaksi ${sale.kodeTransaksi}`}
+                        title="Ubah tanggal transaksi"
+                        className="rounded-lg p-1 text-slate-400 hover:bg-purple-50 hover:text-[#5936A8]"
+                      >
+                        <Edit2 size={13} />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </td>
               <td className="py-3 px-3">
                 <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
                   {sale.jenis === "ONLINE" ? "Online" : "Offline"}

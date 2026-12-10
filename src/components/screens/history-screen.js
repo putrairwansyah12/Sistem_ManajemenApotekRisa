@@ -17,6 +17,8 @@ export function HistoryScreen({
   filtered,
   date,
   onReceipt,
+  canEditSaleDate,
+  onSaleDateChange,
   historyPage,
   historyPageCount,
   pageSize,
@@ -103,7 +105,14 @@ export function HistoryScreen({
         </button>
       </form>
 
-      <SalesTable sales={filtered} money={money} date={date} onReceipt={onReceipt} />
+      <SalesTable
+        sales={filtered}
+        money={money}
+        date={date}
+        onReceipt={onReceipt}
+        canEditSaleDate={canEditSaleDate}
+        onSaleDateChange={onSaleDateChange}
+      />
       {historyTotal > 0 && (
         <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-[11px] text-slate-500">

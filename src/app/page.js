@@ -181,13 +181,6 @@ async function request(url, options) {
   return result;
 }
 
-// Framer Motion Animation Variants
-
-
-
-
-
-
 export default function Home() {
   const [user, setUser] = useState(null);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -644,6 +637,26 @@ export default function Home() {
       flash(error.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function updateSaleDate(sale, tanggal) {
+    try {
+      await request(`/api/sales/${sale.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ tanggal }),
+      });
+      flash("Tanggal transaksi berhasil diperbarui.");
+      setHistoryPage(1);
+      await loadScreen("history", {
+        historyFilter: appliedHistoryFilter,
+        historyPage: 1,
+        query,
+      });
+      return true;
+    } catch (error) {
+      flash(error.message);
+      return false;
     }
   }
 
@@ -1548,6 +1561,8 @@ export default function Home() {
                   filtered={filtered}
                   date={date}
                   onReceipt={setReceiptSale}
+                  canEditSaleDate={user.role === "PEMILIK"}
+                  onSaleDateChange={updateSaleDate}
                   historyPage={historyPage}
                   historyPageCount={historyPageCount}
                   pageSize={SALES_PAGE_SIZE}

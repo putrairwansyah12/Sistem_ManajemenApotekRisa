@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { calculateFinanceReport, getFinancePeriodRange, parseBusinessDate } from "./finance";
+import {
+  calculateFinanceReport,
+  getFinancePeriodRange,
+  getJakartaDate,
+  parseBusinessDate,
+  withBusinessDate,
+} from "./finance";
 
 describe("finance date helpers", () => {
   it("uses Jakarta midnight boundaries, including month and year rollover", () => {
@@ -22,6 +28,14 @@ describe("finance date helpers", () => {
     expect(() => parseBusinessDate("2026-2-01")).toThrow(RangeError);
     expect(() => parseBusinessDate("2026-02-30")).toThrow(RangeError);
     expect(() => getFinancePeriodRange("week", "2026-02-01")).toThrow(RangeError);
+  });
+
+  it("changes a transaction business date while preserving its Jakarta time", () => {
+    const updated = withBusinessDate(new Date("2026-04-15T10:11:12.345Z"), "2026-05-01");
+
+    expect(getJakartaDate(updated)).toBe("2026-05-01");
+    expect(updated.toISOString()).toBe("2026-05-01T10:11:12.345Z");
+    expect(() => withBusinessDate(updated, "2026-02-30")).toThrow(RangeError);
   });
 });
 

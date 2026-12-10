@@ -124,6 +124,10 @@ FR-19
 Pengelola dapat melakukan backup dan restore database.
 Pengelola
 Penting
+FR-20
+Pengelola dapat mengubah tanggal transaksi dari riwayat penjualan; kasir hanya dapat melihat tanggal.
+Pengelola
+Penting
 7. Aturan bisnis
 • Stok tidak boleh negatif. Database menolak nilai di bawah nol.
 • Peringatan kedaluwarsa memakai dua ambang: 6 bulan sebagai peringatan preventif dan 3 bulan sebagai batas retur ke supplier.

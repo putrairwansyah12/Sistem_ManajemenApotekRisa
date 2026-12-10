@@ -32,6 +32,21 @@ export function parseBusinessDate(value, fallback = new Date()) {
   return date;
 }
 
+export function withBusinessDate(value, date) {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+    throw new RangeError("Waktu transaksi tidak valid.");
+  }
+  const selectedDate = parseBusinessDate(date);
+  const jakartaTime = new Date(value.getTime() + JAKARTA_OFFSET_MS);
+  const time = [
+    String(jakartaTime.getUTCHours()).padStart(2, "0"),
+    String(jakartaTime.getUTCMinutes()).padStart(2, "0"),
+    String(jakartaTime.getUTCSeconds()).padStart(2, "0"),
+  ].join(":");
+  const milliseconds = String(jakartaTime.getUTCMilliseconds()).padStart(3, "0");
+  return new Date(`${selectedDate}T${time}.${milliseconds}+07:00`);
+}
+
 function businessBoundary(date) {
   return new Date(Date.parse(`${date}T00:00:00.000Z`) - JAKARTA_OFFSET_MS);
 }
