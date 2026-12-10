@@ -11,10 +11,7 @@
     "postcss": "^8.5.34",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
-<<<<<<< Updated upstream
-=======
     "vite-tsconfig-paths": "^6.1.1",
->>>>>>> Stashed changes
     "vitest": "^5.1.2"
   },
   "scripts": {
