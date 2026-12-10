@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import Image from "next/image";
-import { motion, LayoutGroup, MotionConfig } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { DashboardView } from "../components/dashboard-view";
 import {
   InputField,
@@ -24,12 +24,7 @@ import {
   reportMetricLabels,
 } from "../components/data-tables";
 import { ReceiptModal } from "../components/receipt-modal";
-import {
-  containerVariants,
-  itemVariants,
-  sidebarItemTransition,
-  sidebarPillTransition,
-} from "../components/motion-presets";
+import { containerVariants, itemVariants } from "../components/motion-presets";
 import { CalculatorScreen } from "../components/screens/calculator-screen";
 import { HistoryScreen } from "../components/screens/history-screen";
 import { ProductsScreen } from "../components/screens/products-screen";
@@ -1299,79 +1294,72 @@ export default function Home() {
         </div>
 
         {/* Navigation Menus with Original Titles and Grouping */}
-        <LayoutGroup id="sidebar-nav">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4">
-            {menuGroups.map((group) => {
-              const accessibleItems = group.items.filter((item) => !item.role || item.role === user.role);
-              if (!accessibleItems.length) return null;
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4">
+          {menuGroups.map((group) => {
+            const accessibleItems = group.items.filter((item) => !item.role || item.role === user.role);
+            if (!accessibleItems.length) return null;
 
-              return (
-                <div key={group.title}>
-                  <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-[#806EAA]">
-                    {group.title}
-                  </p>
-                  <div className="space-y-1">
-                    {accessibleItems.map((item) => {
-                      const IconComponent = item.icon;
-                      const isSelected =
-                        screen === item.id || (item.id === "products" && screen === "expiry");
+            return (
+              <div key={group.title}>
+                <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-[#806EAA]">
+                  {group.title}
+                </p>
+                <div className="space-y-1">
+                  {accessibleItems.map((item) => {
+                    const IconComponent = item.icon;
+                    const isSelected =
+                      screen === item.id || (item.id === "products" && screen === "expiry");
 
-                      return (
-                        <motion.button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setSummaryDetail(null);
-                            setReportDetail(null);
-                            setQuery("");
-                            setScreen(item.id);
-                            setMobileNavOpen(false);
-                            if (item.id === "history") {
-                              setHistoryFilter(appliedHistoryFilter);
-                              setHistoryPage(1);
-                              loadScreen(item.id, {
-                                historyFilter: appliedHistoryFilter,
-                                historyPage: 1,
-                                query: "",
-                              });
-                            } else {
-                              loadScreen(item.id);
-                            }
-                          }}
-                          whileHover={{ x: isSelected ? 0 : 4 }}
-                          whileTap={{ scale: 0.97 }}
-                          transition={sidebarItemTransition}
-                          aria-current={isSelected ? "page" : undefined}
-                          className={`relative group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${isSelected
-                            ? "text-white"
-                            : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
-                            }`}
-                        >
-                          {isSelected && (
-                            <motion.span
-                              layoutId="sidebar-active-pill"
-                              transition={sidebarPillTransition}
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-xl bg-[#320080] shadow-sm"
-                            />
-                          )}
-                          <IconComponent
-                            size={17}
-                            className={`relative z-10 shrink-0 transition-transform duration-150 ${isSelected
-                              ? "text-[#FFE000]"
-                              : "text-[#8D7AAE] group-hover:scale-105 group-hover:text-[#5936A8]"
-                              }`}
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSummaryDetail(null);
+                          setReportDetail(null);
+                          setQuery("");
+                          setScreen(item.id);
+                          setMobileNavOpen(false);
+                          if (item.id === "history") {
+                            setHistoryFilter(appliedHistoryFilter);
+                            setHistoryPage(1);
+                            loadScreen(item.id, {
+                              historyFilter: appliedHistoryFilter,
+                              historyPage: 1,
+                              query: "",
+                            });
+                          } else {
+                            loadScreen(item.id);
+                          }
+                        }}
+                        aria-current={isSelected ? "page" : undefined}
+                        className={`relative group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${isSelected
+                          ? "text-white"
+                          : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
+                          }`}
+                      >
+                        {isSelected && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-xl bg-[#320080] shadow-sm"
                           />
-                          <span className="relative z-10 min-w-0 truncate">{item.label}</span>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
+                        )}
+                        <IconComponent
+                          size={17}
+                          className={`relative z-10 shrink-0 ${isSelected
+                            ? "text-[#FFE000]"
+                            : "text-[#8D7AAE] group-hover:text-[#5936A8]"
+                            }`}
+                        />
+                        <span className="relative z-10 min-w-0 truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+              </div>
+            );
+          })}
+        </div>
 
         {/* Sidebar Role Summary */}
         <div className="shrink-0 border-t border-[#F1F5F9] px-4 py-3">
