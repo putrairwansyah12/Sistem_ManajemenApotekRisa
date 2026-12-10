@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, DollarSign, RefreshCw, Sparkles, TrendingDown, Users, X } from "lucide-react";
+import { ArrowUpRight, DollarSign, RefreshCw, TrendingDown, Users, Wallet, X } from "lucide-react";
 import { ReportMetricTable, ReportTable, reportMetricLabels } from "../data-tables";
 import { MetricCard } from "../form-controls";
 import { itemVariants } from "../motion-presets";
@@ -96,7 +96,7 @@ export function ReportsScreen({
               title="Laba Bersih"
               value={money(report.labaBersih)}
               note="Setelah biaya & pajak"
-              icon={Sparkles}
+              icon={Wallet}
               selected={reportDetail === "labaBersih"}
               onClick={() => setReportDetail((c) => (c === "labaBersih" ? null : "labaBersih"))}
             />

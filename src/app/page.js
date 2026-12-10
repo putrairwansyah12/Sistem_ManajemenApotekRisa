@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, LayoutGroup, MotionConfig } from "framer-motion";
 import { DashboardView } from "../components/dashboard-view";
 import {
   InputField,
@@ -24,7 +24,12 @@ import {
   reportMetricLabels,
 } from "../components/data-tables";
 import { ReceiptModal } from "../components/receipt-modal";
-import { containerVariants, itemVariants } from "../components/motion-presets";
+import {
+  containerVariants,
+  itemVariants,
+  sidebarItemTransition,
+  sidebarPillTransition,
+} from "../components/motion-presets";
 import { CalculatorScreen } from "../components/screens/calculator-screen";
 import { HistoryScreen } from "../components/screens/history-screen";
 import { ProductsScreen } from "../components/screens/products-screen";
@@ -79,12 +84,9 @@ import {
   SlidersHorizontal,
   Menu,
   X,
-  ShieldCheck,
   Check,
   Clock,
-  Sparkles,
   Layers,
-  ArrowRight,
   Box,
   AlertCircle,
   HelpCircle,
@@ -232,11 +234,17 @@ export default function Home() {
     hpp: "",
     hppSumber: "hpp",
     persenBiayaAdmin: "0",
+    biayaAdminMode: "percent",
     persenPajak: "0",
+    pajakMode: "percent",
     biayaPengemasan: "0",
+    pengemasanMode: "rupiah",
     biayaLayanan: "0",
+    layananMode: "rupiah",
     biayaGratisOngkir: "0",
+    gratisOngkirMode: "rupiah",
     persenTargetLaba: "0",
+    targetLabaMode: "percent",
   });
   const [priceResult, setPriceResult] = useState(null);
   const [priceDraft, setPriceDraft] = useState(null);
@@ -858,11 +866,17 @@ export default function Home() {
           const calc = calculatePrice({
             hpp: cost.value,
             persenBiayaAdmin: priceForm.persenBiayaAdmin,
+            biayaAdminMode: priceForm.biayaAdminMode,
             persenPajak: priceForm.persenPajak,
+            pajakMode: priceForm.pajakMode,
             biayaPengemasan: priceForm.biayaPengemasan,
+            pengemasanMode: priceForm.pengemasanMode,
             biayaLayanan: priceForm.biayaLayanan,
+            layananMode: priceForm.layananMode,
             biayaGratisOngkir: priceForm.biayaGratisOngkir,
+            gratisOngkirMode: priceForm.gratisOngkirMode,
             persenTargetLaba: priceForm.persenTargetLaba,
+            targetLabaMode: priceForm.targetLabaMode,
           });
           return { product, cost, calc, error: null };
         } catch (err) {
@@ -883,11 +897,17 @@ export default function Home() {
         simpanHpp: bulkSimpanHpp,
         parameters: {
           persenBiayaAdmin: priceForm.persenBiayaAdmin,
+          biayaAdminMode: priceForm.biayaAdminMode,
           persenPajak: priceForm.persenPajak,
+          pajakMode: priceForm.pajakMode,
           biayaPengemasan: priceForm.biayaPengemasan,
+          pengemasanMode: priceForm.pengemasanMode,
           biayaLayanan: priceForm.biayaLayanan,
+          layananMode: priceForm.layananMode,
           biayaGratisOngkir: priceForm.biayaGratisOngkir,
+          gratisOngkirMode: priceForm.gratisOngkirMode,
           persenTargetLaba: priceForm.persenTargetLaba,
+          targetLabaMode: priceForm.targetLabaMode,
         },
         items: validItems.map((item) => ({
           produkId: item.product.id,
@@ -916,10 +936,29 @@ export default function Home() {
     } else if (name === "produkId") {
       const product = data.find((item) => item.id === Number(value));
       const cost = getCalculatorHpp(product);
-      nextForm = { ...priceForm, produkId: value, hpp: String(cost.value), hppSumber: cost.source };
+      nextForm = {
+        ...priceForm,
+        produkId: value,
+        hpp: String(Math.round(cost.value)),
+        hppSumber: cost.source,
+      };
     } else {
       nextForm = { ...priceForm, [name]: value };
     }
+    setPriceForm(nextForm);
+    recalculatePrice(nextForm);
+  }
+
+  function changePriceUnitMode(valueKey, modeKey, nextMode) {
+    if (priceForm[modeKey] === nextMode) return;
+    const currentVal = Number(priceForm[valueKey]);
+    let nextValue = priceForm[valueKey];
+    if (nextMode === "percent" && (!Number.isFinite(currentVal) || currentVal > 99.99)) {
+      nextValue = "0";
+    } else if (nextMode === "rupiah") {
+      nextValue = Number.isFinite(currentVal) && currentVal >= 0 ? String(Math.round(currentVal)) : "0";
+    }
+    const nextForm = { ...priceForm, [modeKey]: nextMode, [valueKey]: nextValue };
     setPriceForm(nextForm);
     recalculatePrice(nextForm);
   }
@@ -1105,7 +1144,8 @@ export default function Home() {
   // Login Screen (Refined Professional SaaS Card)
   if (!user) {
     return (
-      <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+      <MotionConfig reducedMotion="user">
+        <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1186,7 +1226,8 @@ export default function Home() {
             <span>{notice}</span>
           </div>
         )}
-      </main>
+        </main>
+      </MotionConfig>
     );
   }
 
@@ -1206,13 +1247,14 @@ export default function Home() {
   const selectedPriceProduct = data.find((item) => item.id === Number(priceForm.produkId));
   const priceSourceNote =
     priceForm.hppSumber === "hargaBeli"
-      ? "HPP produk masih 0; kalkulasi memakai harga beli database. HPP database tidak diubah saat simpan."
+      ? "HPP produk masih 0; kalkulasi memakai harga beli tercatat. HPP produk tidak diubah saat simpan."
       : priceForm.hppSumber === "manual"
         ? "HPP yang dimasukkan manual akan disimpan ke produk."
-        : "HPP diambil dari database.";
+        : "HPP diambil dari data produk.";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F8FAFC] flex">
       {/* Mobile Backdrop */}
       {mobileNavOpen && (
         <div
@@ -1257,72 +1299,85 @@ export default function Home() {
         </div>
 
         {/* Navigation Menus with Original Titles and Grouping */}
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
-          {menuGroups.map((group) => {
-            const accessibleItems = group.items.filter((item) => !item.role || item.role === user.role);
-            if (!accessibleItems.length) return null;
+        <LayoutGroup id="sidebar-nav">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4">
+            {menuGroups.map((group) => {
+              const accessibleItems = group.items.filter((item) => !item.role || item.role === user.role);
+              if (!accessibleItems.length) return null;
 
-            return (
-              <div key={group.title}>
-                <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-[#806EAA]">
-                  {group.title}
-                </p>
-                <div className="space-y-1">
-                  {accessibleItems.map((item) => {
-                    const IconComponent = item.icon;
-                    const isSelected =
-                      screen === item.id || (item.id === "products" && screen === "expiry");
+              return (
+                <div key={group.title}>
+                  <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-[#806EAA]">
+                    {group.title}
+                  </p>
+                  <div className="space-y-1">
+                    {accessibleItems.map((item) => {
+                      const IconComponent = item.icon;
+                      const isSelected =
+                        screen === item.id || (item.id === "products" && screen === "expiry");
 
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => {
-                          setSummaryDetail(null);
-                          setReportDetail(null);
-                          setQuery("");
-                          setScreen(item.id);
-                          setMobileNavOpen(false);
-                          if (item.id === "history") {
-                            setHistoryFilter(appliedHistoryFilter);
-                            setHistoryPage(1);
-                            loadScreen(item.id, {
-                              historyFilter: appliedHistoryFilter,
-                              historyPage: 1,
-                              query: "",
-                            });
-                          } else {
-                            loadScreen(item.id);
-                          }
-                        }}
-                        aria-current={isSelected ? "page" : undefined}
-                        className={`group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${isSelected
-                          ? "bg-[#320080] text-white shadow-sm"
-                          : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
-                          }`}
-                      >
-                        <IconComponent
-                          size={17}
-                          className={`shrink-0 transition-colors ${isSelected
-                            ? "text-[#FFE000]"
-                            : "text-[#8D7AAE] group-hover:text-[#5936A8]"
+                      return (
+                        <motion.button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setSummaryDetail(null);
+                            setReportDetail(null);
+                            setQuery("");
+                            setScreen(item.id);
+                            setMobileNavOpen(false);
+                            if (item.id === "history") {
+                              setHistoryFilter(appliedHistoryFilter);
+                              setHistoryPage(1);
+                              loadScreen(item.id, {
+                                historyFilter: appliedHistoryFilter,
+                                historyPage: 1,
+                                query: "",
+                              });
+                            } else {
+                              loadScreen(item.id);
+                            }
+                          }}
+                          whileHover={{ x: isSelected ? 0 : 4 }}
+                          whileTap={{ scale: 0.97 }}
+                          transition={sidebarItemTransition}
+                          aria-current={isSelected ? "page" : undefined}
+                          className={`relative group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6AD9] focus-visible:ring-offset-2 ${isSelected
+                            ? "text-white"
+                            : "text-slate-600 hover:bg-[#F4F0FF] hover:text-[#320080]"
                             }`}
-                        />
-                        <span className="min-w-0 truncate">{item.label}</span>
-                      </button>
-                    );
-                  })}
+                        >
+                          {isSelected && (
+                            <motion.span
+                              layoutId="sidebar-active-pill"
+                              transition={sidebarPillTransition}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-xl bg-[#320080] shadow-sm"
+                            />
+                          )}
+                          <IconComponent
+                            size={17}
+                            className={`relative z-10 shrink-0 transition-transform duration-150 ${isSelected
+                              ? "text-[#FFE000]"
+                              : "text-[#8D7AAE] group-hover:scale-105 group-hover:text-[#5936A8]"
+                              }`}
+                          />
+                          <span className="relative z-10 min-w-0 truncate">{item.label}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Database Connection Pill */}
-        <div className="shrink-0 border-t border-[#F1F5F9] p-3">
-          <div className="flex min-h-10 items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-3 text-[11px] font-bold text-emerald-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Database Terhubung</span>
+              );
+            })}
           </div>
+        </LayoutGroup>
+
+        {/* Sidebar Role Summary */}
+        <div className="shrink-0 border-t border-[#F1F5F9] px-4 py-3">
+          <p className="text-[11px] font-medium text-slate-500">
+            {user.role === "PEMILIK" ? "Mode Pemilik Apotek" : "Mode Kasir Apotek"}
+          </p>
         </div>
       </aside>
 
@@ -1371,13 +1426,21 @@ export default function Home() {
               <p className="text-xs text-slate-500 mt-0.5">
                 {summaryDetail
                   ? "Detail data ringkasan operasional apotek."
-                  : screen === "dashboard"
-                    ? "Pantauan penjualan harian, status stok obat, dan masa kedaluwarsa Apotek Risa."
-                    : screen === "products"
-                      ? "Atur katalog produk, harga jual, dan ketersediaan stok apotek."
-                      : screen === "expiry"
-                        ? "Catat penerimaan batch baru dan pantau masa kedaluwarsa stok apotek."
-                        : `Kelola ${heading.toLocaleLowerCase("id-ID")} dengan data akurat dari database.`}
+                  : ({
+                      dashboard: "Pantauan penjualan harian, status stok obat, dan masa kedaluwarsa Apotek Risa.",
+                      products: "Atur katalog produk, harga jual, dan ketersediaan stok apotek.",
+                      expiry: "Catat penerimaan batch baru dan pantau masa kedaluwarsa stok apotek.",
+                      sales: "Proses transaksi penjualan kasir offline maupun online.",
+                      history: "Tinjau riwayat transaksi penjualan dan cetak ulang struk.",
+                      calculator: "Simulasikan margin dan tentukan harga jual e-commerce.",
+                      prices: "Pantau riwayat perubahan harga beli, HPP, dan harga jual.",
+                      expenses: "Catat pengeluaran operasional untuk perhitungan laba bersih.",
+                      reports: "Rekapitulasi omzet, laba kotor, biaya, dan laba bersih per periode.",
+                      excel: "Ekspor katalog produk dan impor pembaruan data melalui file Excel.",
+                      stock: "Sesuaikan stok sistem dengan hasil hitung fisik per batch.",
+                      backup: "Cadangkan seluruh data apotek dan pulihkan dari file JSON.",
+                      users: "Kelola akun kasir dan hak akses operasional apotek.",
+                    }[screen] || `Kelola ${heading.toLocaleLowerCase("id-ID")} Apotek Risa.`)}
               </p>
             </div>
             <div className="flex items-center gap-2 self-start">
@@ -1391,15 +1454,13 @@ export default function Home() {
           </div>
 
           {/* SCREEN ROUTING */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={screen + (summaryDetail || "")}
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              exit={{ opacity: 0, y: -6 }}
-              className="space-y-6"
-            >
+          <motion.div
+            key={screen + (summaryDetail || "")}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-6"
+          >
               {screen === "dashboard" && (
                 <DashboardView
                   dashboard={dashboard}
@@ -1442,6 +1503,7 @@ export default function Home() {
                   selectedBulkProductIds={selectedBulkProductIds}
                   priceForm={priceForm}
                   changePriceInput={changePriceInput}
+                  changePriceUnitMode={changePriceUnitMode}
                   data={data}
                   selectedPriceProduct={selectedPriceProduct}
                   money={money}
@@ -1629,7 +1691,6 @@ export default function Home() {
                 />
               )}
             </motion.div>
-          </AnimatePresence>
         </main>
       </div>
 
@@ -1649,6 +1710,7 @@ export default function Home() {
           <span>{notice}</span>
         </div>
       )}
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

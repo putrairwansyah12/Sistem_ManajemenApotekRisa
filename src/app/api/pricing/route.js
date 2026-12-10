@@ -43,11 +43,17 @@ export async function POST(request) {
           calculation = calculatePrice({
             hpp: Number(item.hpp || 0),
             persenBiayaAdmin: params.persenBiayaAdmin,
+            biayaAdminMode: params.biayaAdminMode,
             persenPajak: params.persenPajak,
+            pajakMode: params.pajakMode,
             biayaPengemasan: params.biayaPengemasan,
+            pengemasanMode: params.pengemasanMode,
             biayaLayanan: params.biayaLayanan,
+            layananMode: params.layananMode,
             biayaGratisOngkir: params.biayaGratisOngkir,
+            gratisOngkirMode: params.gratisOngkirMode,
             persenTargetLaba: params.persenTargetLaba,
+            targetLabaMode: params.targetLabaMode,
           });
         } catch (error) {
           if (error instanceof TypeError || error instanceof RangeError) {

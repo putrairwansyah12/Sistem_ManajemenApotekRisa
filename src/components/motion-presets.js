@@ -3,24 +3,36 @@ export const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.02,
+      duration: 0.14,
+      ease: "easeOut",
     },
   },
 };
 
 export const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: {
-      duration: 0.35,
-      ease: [0.16, 1, 0.3, 1],
+      duration: 0.16,
+      ease: "easeOut",
     },
   },
 };
 
 export const cardHoverProps = {
-  whileHover: { y: -3, transition: { duration: 0.18, ease: "easeOut" } },
+  whileHover: { y: -2, transition: { duration: 0.15, ease: "easeOut" } },
+};
+
+export const sidebarPillTransition = {
+  type: "spring",
+  stiffness: 460,
+  damping: 34,
+  mass: 0.8,
+};
+
+export const sidebarItemTransition = {
+  type: "spring",
+  stiffness: 520,
+  damping: 30,
 };

@@ -153,7 +153,7 @@ export function ExcelScreen({
                 onClick={commitProductsExcel}
                 className="w-full py-2.5 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-40"
               >
-                Simpan Perubahan ke Database
+                Simpan Perubahan Produk
               </button>
             )}
           </div>

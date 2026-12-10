@@ -1,15 +1,136 @@
 import { motion } from "framer-motion";
 import { Box, Check, Search } from "lucide-react";
-import { InputField } from "../form-controls";
 import { itemVariants } from "../motion-presets";
 import { getCalculatorHpp } from "../../lib/pricing";
 
+<<<<<<< Updated upstream
 export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductIds, priceForm, changePriceInput, data, selectedPriceProduct, money, bulkSearchQuery, setBulkSearchQuery, bulkAvailableProducts, setSelectedBulkProductIds, bulkCategoryFilter, setBulkCategoryFilter, pricingCategories, priceSourceNote, priceError, priceResult, priceDraft, busy, saveSuggestedPrice, bulkCalculations, saveBulkSuggestedPrices }) {
   const validBulkCount = bulkCalculations.filter((item) => item.calc).length;
   const bulkCalculationErrors = [...new Set(
     bulkCalculations.map((item) => item.error).filter(Boolean)
   )];
 
+=======
+function formatRupiahDisplay(value) {
+  if (value === "" || value === null || value === undefined) return "";
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return "";
+  return Math.round(num).toLocaleString("id-ID");
+}
+
+function parseRupiahDigits(rawValue) {
+  const digits = String(rawValue ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  return digits.replace(/^0+(?=\d)/, "");
+}
+
+function RupiahInput({ label, name, value, onChange, required }) {
+  return (
+    <div>
+      <label htmlFor={`calc-${name}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
+        {label}
+      </label>
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
+          Rp
+        </span>
+        <input
+          id={`calc-${name}`}
+          name={name}
+          type="text"
+          inputMode="numeric"
+          value={formatRupiahDisplay(value)}
+          onChange={(event) => {
+            onChange({ target: { name, value: parseRupiahDigits(event.target.value) } });
+          }}
+          placeholder="0"
+          required={required}
+          className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#5936A8] focus:bg-white focus:ring-2 focus:ring-purple-500/10 transition-all placeholder:text-slate-400"
+        />
+      </div>
+    </div>
+  );
+}
+
+function UnitToggleInput({ label, name, modeName, mode, value, onChange, onModeChange }) {
+  const isPercent = mode === "percent";
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <label htmlFor={`calc-${name}`} className="block text-xs font-semibold text-slate-700 truncate">
+          {label}
+        </label>
+        <div
+          role="group"
+          aria-label={`Satuan ${label}`}
+          className="inline-flex bg-slate-100 p-0.5 rounded-lg shrink-0 border border-slate-200/70"
+        >
+          <button
+            type="button"
+            onClick={() => onModeChange(name, modeName, "percent")}
+            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all ${
+              isPercent
+                ? "bg-[#5936A8] text-white shadow-2xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            %
+          </button>
+          <button
+            type="button"
+            onClick={() => onModeChange(name, modeName, "rupiah")}
+            className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all ${
+              !isPercent
+                ? "bg-[#5936A8] text-white shadow-2xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            Rp
+          </button>
+        </div>
+      </div>
+
+      <div className="relative">
+        {!isPercent && (
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">
+            Rp
+          </span>
+        )}
+        <input
+          id={`calc-${name}`}
+          name={name}
+          type={isPercent ? "number" : "text"}
+          inputMode={isPercent ? "decimal" : "numeric"}
+          min={isPercent ? "0" : undefined}
+          max={isPercent ? "99.99" : undefined}
+          step={isPercent ? "0.01" : undefined}
+          value={isPercent ? value : formatRupiahDisplay(value)}
+          onChange={
+            isPercent
+              ? onChange
+              : (event) => {
+                  onChange({ target: { name, value: parseRupiahDigits(event.target.value) } });
+                }
+          }
+          placeholder="0"
+          required
+          className={`w-full py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#5936A8] focus:bg-white focus:ring-2 focus:ring-purple-500/10 transition-all ${
+            isPercent ? "pl-3.5 pr-8" : "pl-9 pr-3.5"
+          }`}
+        />
+        {isPercent && (
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">
+            %
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductIds, priceForm, changePriceInput, changePriceUnitMode, data, selectedPriceProduct, money, bulkSearchQuery, setBulkSearchQuery, bulkAvailableProducts, setSelectedBulkProductIds, bulkCategoryFilter, setBulkCategoryFilter, pricingCategories, priceSourceNote, priceError, priceResult, priceDraft, busy, saveSuggestedPrice, bulkCalculations, saveBulkSuggestedPrices }) {
+>>>>>>> Stashed changes
   return (
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Left Column: Form & Product Selection */}
@@ -80,13 +201,69 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                           )}
                         </div>
 
-                        <InputField name="hpp" label="HPP (Harga Pokok)" type="number" min="0" step="0.01" value={priceForm.hpp} onChange={changePriceInput} required />
-                        <InputField name="persenTargetLaba" label="Target Margin / Laba (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenTargetLaba} onChange={changePriceInput} required />
-                        <InputField name="persenBiayaAdmin" label="Biaya Admin Marketplace (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenBiayaAdmin} onChange={changePriceInput} required />
-                        <InputField name="persenPajak" label="Biaya Pajak (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenPajak} onChange={changePriceInput} required />
-                        <InputField name="biayaPengemasan" label="Biaya Pengemasan / Unit (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaPengemasan} onChange={changePriceInput} required />
-                        <InputField name="biayaLayanan" label="Biaya Layanan / Unit (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaLayanan} onChange={changePriceInput} required />
-                        <InputField name="biayaGratisOngkir" label="Subsidi Gratis Ongkir / Unit (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaGratisOngkir} onChange={changePriceInput} required />
+                        <div className="sm:col-span-2">
+                          <RupiahInput
+                            name="hpp"
+                            label="HPP (Harga Pokok)"
+                            value={priceForm.hpp}
+                            onChange={changePriceInput}
+                            required
+                          />
+                        </div>
+                        <UnitToggleInput
+                          label="Target Margin / Laba"
+                          name="persenTargetLaba"
+                          modeName="targetLabaMode"
+                          mode={priceForm.targetLabaMode}
+                          value={priceForm.persenTargetLaba}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
+                        <UnitToggleInput
+                          label="Biaya Admin Marketplace"
+                          name="persenBiayaAdmin"
+                          modeName="biayaAdminMode"
+                          mode={priceForm.biayaAdminMode}
+                          value={priceForm.persenBiayaAdmin}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
+                        <UnitToggleInput
+                          label="Biaya Pajak"
+                          name="persenPajak"
+                          modeName="pajakMode"
+                          mode={priceForm.pajakMode}
+                          value={priceForm.persenPajak}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
+                        <UnitToggleInput
+                          label="Biaya Pengemasan"
+                          name="biayaPengemasan"
+                          modeName="pengemasanMode"
+                          mode={priceForm.pengemasanMode}
+                          value={priceForm.biayaPengemasan}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
+                        <UnitToggleInput
+                          label="Biaya Layanan"
+                          name="biayaLayanan"
+                          modeName="layananMode"
+                          mode={priceForm.layananMode}
+                          value={priceForm.biayaLayanan}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
+                        <UnitToggleInput
+                          label="Subsidi Gratis Ongkir"
+                          name="biayaGratisOngkir"
+                          modeName="gratisOngkirMode"
+                          mode={priceForm.gratisOngkirMode}
+                          value={priceForm.biayaGratisOngkir}
+                          onChange={changePriceInput}
+                          onModeChange={changePriceUnitMode}
+                        />
                       </div>
                     )}
 
@@ -103,13 +280,61 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                               Diterapkan serentak ke seluruh obat yang dicentang
                             </span>
                           </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <InputField name="persenTargetLaba" label="Target Laba (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenTargetLaba} onChange={changePriceInput} required />
-                            <InputField name="persenBiayaAdmin" label="Biaya Admin (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenBiayaAdmin} onChange={changePriceInput} required />
-                            <InputField name="persenPajak" label="Biaya Pajak (%)" type="number" min="0" max="99.99" step="0.01" value={priceForm.persenPajak} onChange={changePriceInput} required />
-                            <InputField name="biayaPengemasan" label="Kemasan / Unit (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaPengemasan} onChange={changePriceInput} required />
-                            <InputField name="biayaLayanan" label="Layanan / Unit (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaLayanan} onChange={changePriceInput} required />
-                            <InputField name="biayaGratisOngkir" label="Gratis Ongkir (Rp)" type="number" min="0" step="0.01" value={priceForm.biayaGratisOngkir} onChange={changePriceInput} required />
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <UnitToggleInput
+                              label="Target Margin"
+                              name="persenTargetLaba"
+                              modeName="targetLabaMode"
+                              mode={priceForm.targetLabaMode}
+                              value={priceForm.persenTargetLaba}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
+                            <UnitToggleInput
+                              label="Biaya Admin"
+                              name="persenBiayaAdmin"
+                              modeName="biayaAdminMode"
+                              mode={priceForm.biayaAdminMode}
+                              value={priceForm.persenBiayaAdmin}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
+                            <UnitToggleInput
+                              label="Biaya Pajak"
+                              name="persenPajak"
+                              modeName="pajakMode"
+                              mode={priceForm.pajakMode}
+                              value={priceForm.persenPajak}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
+                            <UnitToggleInput
+                              label="Biaya Pengemasan"
+                              name="biayaPengemasan"
+                              modeName="pengemasanMode"
+                              mode={priceForm.pengemasanMode}
+                              value={priceForm.biayaPengemasan}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
+                            <UnitToggleInput
+                              label="Biaya Layanan"
+                              name="biayaLayanan"
+                              modeName="layananMode"
+                              mode={priceForm.layananMode}
+                              value={priceForm.biayaLayanan}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
+                            <UnitToggleInput
+                              label="Gratis Ongkir"
+                              name="biayaGratisOngkir"
+                              modeName="gratisOngkirMode"
+                              mode={priceForm.gratisOngkirMode}
+                              value={priceForm.biayaGratisOngkir}
+                              onChange={changePriceInput}
+                              onModeChange={changePriceUnitMode}
+                            />
                           </div>
                         </div>
 
@@ -254,6 +479,12 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                               <div className="flex justify-between py-1.5 text-slate-600">
                                 <span>Harga Jual Saat Ini</span>
                                 <span className="font-semibold text-slate-800">{money(selectedPriceProduct?.hargaJual)}</span>
+                              </div>
+                              <div className="flex justify-between py-1.5 text-slate-600">
+                                <span>Total Potongan & Biaya</span>
+                                <span className="font-semibold text-rose-600">
+                                  - {money(Math.max(0, Number(priceResult.hargaJual) - Number(priceResult.hpp) - Number(priceResult.labaBersih)))}
+                                </span>
                               </div>
                               <div className="flex justify-between py-1.5 text-slate-600">
                                 <span>Laba Kotor per Unit</span>

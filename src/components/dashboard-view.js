@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { AlertCircle, AlertTriangle, ArrowDownLeft, ArrowRight, Clock, Package, ReceiptText, ShieldCheck, TrendingDown } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowDownLeft, Clock, Package, ReceiptText, TrendingDown } from "lucide-react";
 import { cardHoverProps, itemVariants } from "./motion-presets";
 import { LOW_STOCK_THRESHOLD } from "../lib/product-stock";
 
@@ -24,11 +24,10 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           className="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs cursor-pointer group hover:border-[#8B6AD9] transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-slate-400 mb-3">
+            <div className="mb-3 text-slate-400">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Hari Ini
               </span>
-              <span className="text-slate-300 group-hover:text-[#5936A8] transition-colors">•••</span>
             </div>
             <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5936A8] flex items-center justify-center mb-3">
               <TrendingDown className="rotate-180" size={18} />
@@ -40,7 +39,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>{dashboard.todayTransactions} Transaksi berhasil</span>
-            <span className="text-[#5936A8] font-bold group-hover:underline">Detail →</span>
+            <span className="text-[#5936A8] font-bold group-hover:underline">Detail</span>
           </div>
         </motion.div>
 
@@ -51,11 +50,10 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           className="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs cursor-pointer group hover:border-[#8B6AD9] transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-slate-400 mb-3">
+            <div className="mb-3 text-slate-400">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Katalog
               </span>
-              <span className="text-slate-300 group-hover:text-[#5936A8] transition-colors">•••</span>
             </div>
             <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center mb-3">
               <Package size={18} />
@@ -67,7 +65,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>Siap dijual di kasir</span>
-            <span className="text-[#5936A8] font-bold group-hover:underline">Buka katalog →</span>
+            <span className="text-[#5936A8] font-bold group-hover:underline">Buka katalog</span>
           </div>
         </motion.div>
 
@@ -78,11 +76,10 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           className="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs cursor-pointer group hover:border-amber-300 transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-slate-400 mb-3">
+            <div className="mb-3 text-slate-400">
               <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
                 Perlu Restock
               </span>
-              <span className="text-slate-300 group-hover:text-amber-600 transition-colors">•••</span>
             </div>
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
               <AlertTriangle size={18} />
@@ -94,7 +91,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>Di bawah stok minimum</span>
-            <span className="text-amber-600 font-bold group-hover:underline">Periksa stok →</span>
+            <span className="text-amber-600 font-bold group-hover:underline">Periksa stok</span>
           </div>
         </motion.div>
 
@@ -105,11 +102,10 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           className="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs cursor-pointer group hover:border-[#8B6AD9] transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-slate-400 mb-3">
+            <div className="mb-3 text-slate-400">
               <span className="text-[11px] font-semibold text-purple-700 uppercase tracking-wider">
-                Kedaluwarsa
+                Batch Obat
               </span>
-              <span className="text-slate-300 group-hover:text-[#5936A8] transition-colors">•••</span>
             </div>
             <div className="w-9 h-9 rounded-xl bg-purple-50 text-[#5936A8] flex items-center justify-center mb-3">
               <Clock size={18} />
@@ -121,7 +117,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>Siap retur (≤ 3 bln): {dashboard.returnWindowCount} batch</span>
-            <span className="text-[#5936A8] font-bold group-hover:underline">Kelola batch →</span>
+            <span className="text-[#5936A8] font-bold group-hover:underline">Kelola batch</span>
           </div>
         </motion.div>
       </div>
@@ -239,42 +235,13 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
           <div className="pt-2">
             <button
               onClick={() => onMetricClick("lowStock")}
-              className="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition-colors flex items-center justify-center"
             >
               <span>Lihat Seluruh Stok Menipis</span>
-              <ArrowRight size={13} />
             </button>
           </div>
         </motion.div>
       </div>
-
-      {/* Inventory Health & Quick Navigation Card */}
-      <motion.div
-        variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#5936A8] flex items-center justify-center shrink-0">
-              <ShieldCheck size={22} />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">Integritas Operasional Apotek Risa</h4>
-              <p className="text-xs text-slate-500">
-                Data inventaris, riwayat harga, dan laporan keuangan tersimpan aman secara terpusat di server.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={onGoToSales}
-              className="px-4 py-2 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
-            >
-              Buka Kasir Penjualan
-            </button>
-          </div>
-        </div>
-      </motion.div>
     </div>
   );
 }
