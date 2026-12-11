@@ -19,7 +19,7 @@ export function ReportsScreen({
       {/* Filter Form */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs sm:p-6"
       >
         <form onSubmit={refreshReport} className="flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="flex-1">
@@ -105,7 +105,7 @@ export function ReportsScreen({
           {/* Detail Table */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+            className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
           >
             {reportDetail ? (
               <>

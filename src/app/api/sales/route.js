@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ApiError, apiError, jsonBody, requireUser } from "../../../lib/auth";
 import { getFinancePeriodRange } from "../../../lib/finance";
-import { getStockAvailability } from "../../../lib/inventory";
+import { consumeSaleStock } from "../../../lib/sale-inventory";
 import { prisma } from "../../../lib/prisma";
 
 const HISTORY_PAGE_SIZE = 25;
@@ -207,43 +207,12 @@ export async function POST(request) {
 
       for (const [produkId, jumlah] of quantities) {
         const product = products.find((item) => item.id === produkId);
-        const batches = await tx.batchProduk.findMany({
-          where: { produkId, jumlah: { gt: 0 } },
-          orderBy: { tanggalKedaluwarsa: "asc" },
-          select: { id: true, jumlah: true, tanggalKedaluwarsa: true },
-        });
-        let availability;
         try {
-          availability = getStockAvailability(product.stok, batches);
+          await consumeSaleStock(tx, product, jumlah);
         } catch (error) {
           if (error instanceof RangeError || error instanceof TypeError) throw new ApiError(error.message, 409);
           throw error;
         }
-        if (jumlah > availability.sellableStock) {
-          throw new ApiError(`Stok batch yang belum kedaluwarsa untuk ${product.namaProduk} tidak mencukupi.`, 409);
-        }
-
-        const updated = await tx.produk.updateMany({
-          where: { id: produkId, aktif: true, stok: { gte: jumlah } },
-          data: { stok: { decrement: jumlah } },
-        });
-        if (updated.count !== 1) throw new ApiError("Stok berubah atau tidak lagi mencukupi. Muat ulang data.", 409);
-
-        let remaining = Math.min(jumlah, availability.sellableBatchStock);
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
-        for (const batch of batches) {
-          if (remaining === 0) break;
-          if (new Date(batch.tanggalKedaluwarsa) < today) continue;
-          const taken = Math.min(remaining, batch.jumlah);
-          const batchUpdate = await tx.batchProduk.updateMany({
-            where: { id: batch.id, jumlah: { gte: taken } },
-            data: { jumlah: { decrement: taken } },
-          });
-          if (batchUpdate.count !== 1) throw new ApiError("Stok batch berubah. Muat ulang dan coba lagi.", 409);
-          remaining -= taken;
-        }
-        if (remaining !== 0) throw new ApiError("Stok batch berubah. Muat ulang dan coba lagi.", 409);
       }
 
       return tx.transaksiPenjualan.findUnique({ where: { id: created.id }, include: saleInclude });

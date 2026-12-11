@@ -131,7 +131,7 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                   {/* Left Column: Form & Product Selection */}
                   <motion.div
                     variants={itemVariants}
-                    className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5"
+                    className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-5 sm:p-6"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                       <div>
@@ -448,7 +448,7 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                   {/* Right Column: Preview & Apply Button */}
                   <motion.div
                     variants={itemVariants}
-                    className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-4"
+                    className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-4 sm:p-6"
                   >
                     {priceMode === "single" ? (
                       <div>

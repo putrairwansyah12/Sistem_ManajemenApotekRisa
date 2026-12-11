@@ -21,7 +21,7 @@ export function ExpensesScreen({
       {/* Expense Form */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs sm:p-6"
       >
         <div className="border-b border-slate-100 pb-3 mb-4">
           <h2 className="text-sm font-bold text-slate-900">Catat Biaya Operasional</h2>
@@ -44,14 +44,15 @@ export function ExpensesScreen({
             <div>
               <InputField
                 name="jumlah"
-                label="Jumlah Biaya (ribuan Rp)"
-                type="number"
-                min="0.01"
-                step="0.01"
-                placeholder="Contoh: 100"
+                label="Jumlah Biaya (Rp)"
+                type="text"
+                inputMode="decimal"
+                placeholder="Contoh: 100.000"
                 required
               />
-              <p className="mt-1.5 text-[11px] text-slate-400">100 akan disimpan sebagai Rp 100.000.</p>
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                Masukkan nominal penuh, misalnya 100.000 untuk Rp 100.000.
+              </p>
             </div>
           </div>
           <div className="flex justify-end">
@@ -70,7 +71,7 @@ export function ExpensesScreen({
       {/* Expense Table */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

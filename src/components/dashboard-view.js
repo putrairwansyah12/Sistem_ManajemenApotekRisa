@@ -127,16 +127,16 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
         {/* Left Column: Recent Real Transactions */}
         <motion.div
           variants={itemVariants}
-          className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+          className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Transaksi Terkini</h3>
               <p className="text-xs text-slate-500">Daftar transaksi penjualan terbaru di kasir.</p>
             </div>
             <button
               onClick={onGoToSales}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-[#5936A8] text-xs font-bold rounded-xl transition-colors"
+              className="inline-flex self-start items-center gap-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-[#5936A8] text-xs font-bold rounded-xl transition-colors sm:self-auto"
             >
               <span>+ Transaksi Baru</span>
             </button>
@@ -146,7 +146,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
             {dashboard.recentSales?.map((sale) => (
               <div
                 key={sale.id}
-                className="py-3 flex items-center justify-between gap-4 hover:bg-slate-50/70 px-2 rounded-xl transition-colors"
+                className="py-3 flex flex-col gap-2 hover:bg-slate-50/70 px-2 rounded-xl transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-purple-50 text-[#5936A8] flex items-center justify-center shrink-0">
@@ -162,7 +162,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="flex w-full items-center justify-between gap-3 pl-12 sm:w-auto sm:shrink-0 sm:justify-start sm:gap-4 sm:pl-0">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
                     Selesai
                   </span>
@@ -192,7 +192,7 @@ export function DashboardView({ dashboard, money: formatMoney, date: formatDate,
         {/* Right Column: Real Low Stock Urgent List */}
         <motion.div
           variants={itemVariants}
-          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Plus } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
   InputField,
   InventoryTabs,
@@ -48,7 +48,7 @@ export function ProductsScreen({
       {user.role === "PEMILIK" && !summaryDetail && (
         <motion.div
           variants={itemVariants}
-          className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs"
+          className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs sm:p-6"
         >
           <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
             <div>
@@ -88,7 +88,7 @@ export function ProductsScreen({
         <motion.div
           ref={editFormRef}
           variants={itemVariants}
-          className="bg-purple-50/50 border border-purple-200 rounded-2xl p-6 shadow-xs"
+          className="bg-purple-50/50 border border-purple-200 rounded-2xl p-4 shadow-xs sm:p-6"
         >
           <div className="flex items-center justify-between mb-5 pb-3 border-b border-purple-100">
             <div>
@@ -131,7 +131,7 @@ export function ProductsScreen({
       {/* Catalog Table */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -166,9 +166,11 @@ export function ProductsScreen({
                 type="button"
                 disabled={activePage === 1}
                 onClick={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Sebelumnya"
+                className="inline-flex min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
               >
-                Sebelumnya
+                <ChevronLeft size={14} className="sm:hidden" />
+                <span className="hidden sm:inline">Sebelumnya</span>
               </button>
               <span className="min-w-[88px] text-center text-[11px] font-medium text-slate-600">
                 Halaman {activePage} / {pageCount}
@@ -177,9 +179,11 @@ export function ProductsScreen({
                 type="button"
                 disabled={activePage === pageCount}
                 onClick={() => setPage((currentPage) => Math.min(pageCount, currentPage + 1))}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Selanjutnya"
+                className="inline-flex min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
               >
-                Selanjutnya
+                <span className="hidden sm:inline">Selanjutnya</span>
+                <ChevronRight size={14} className="sm:hidden" />
               </button>
             </div>
           </div>

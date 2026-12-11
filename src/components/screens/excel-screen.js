@@ -20,7 +20,7 @@ export function ExcelScreen({
       {/* Export Excel Card */}
       <motion.div
         variants={itemVariants}
-        className="h-full bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 flex flex-col justify-between"
+        className="h-full bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 flex flex-col justify-between sm:p-6"
       >
         <div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#5936A8] flex items-center justify-center mb-4">
@@ -45,7 +45,7 @@ export function ExcelScreen({
       {/* Import Excel Card */}
       <motion.div
         variants={itemVariants}
-        className="h-full bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 flex flex-col justify-between"
+        className="h-full bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 flex flex-col justify-between sm:p-6"
       >
         <div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#5936A8] flex items-center justify-center mb-4">

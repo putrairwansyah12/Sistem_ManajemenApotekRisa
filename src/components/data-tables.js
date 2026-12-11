@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Check, Edit2, Eye, Printer, Trash2, X } from "lucide-react";
+import { Archive, CalendarDays, Check, Edit2, Eye, Printer, Trash2, X } from "lucide-react";
 import { getJakartaDate } from "../lib/finance";
 import { isLowStock } from "../lib/product-stock";
 
@@ -114,6 +114,10 @@ export function SalesTable({
   onReceipt,
   canEditSaleDate = false,
   onSaleDateChange,
+  canManageSales = false,
+  onArchiveSale,
+  onEditSale,
+  busy = false,
 }) {
   const [editingSaleId, setEditingSaleId] = useState(null);
   const [draftDate, setDraftDate] = useState("");
@@ -140,7 +144,9 @@ export function SalesTable({
             <th className="py-3 px-3">Kasir</th>
             <th className="py-3 px-3">Jumlah Item</th>
             <th className="py-3 px-3">Total Pembayaran</th>
-            {onReceipt && <th className="py-3 px-3 text-right">Struk</th>}
+            {onReceipt && (
+              <th className="py-3 px-3 text-right">{canManageSales ? "Aksi" : "Struk"}</th>
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -192,7 +198,7 @@ export function SalesTable({
                         title="Ubah tanggal transaksi"
                         className="rounded-lg p-1 text-slate-400 hover:bg-purple-50 hover:text-[#5936A8]"
                       >
-                        <Edit2 size={13} />
+                        <CalendarDays size={13} />
                       </button>
                     )}
                   </div>
@@ -210,13 +216,41 @@ export function SalesTable({
               <td className="py-3 px-3 font-bold text-slate-900">{formatMoney(sale.total)}</td>
               {onReceipt && (
                 <td className="py-3 px-3 text-right">
-                  <button
-                    onClick={() => onReceipt(sale)}
-                    className="p-1.5 text-slate-500 hover:text-[#5936A8] hover:bg-purple-50 rounded-lg transition-colors"
-                    title="Cetak struk kasir"
-                  >
-                    <Printer size={15} />
-                  </button>
+                  <div className="inline-flex items-center gap-1">
+                    {canManageSales && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onEditSale(sale)}
+                          disabled={busy}
+                          aria-label={`Ubah barang transaksi ${sale.kodeTransaksi}`}
+                          title="Ubah barang transaksi"
+                          className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-purple-50 hover:text-[#5936A8] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Edit2 size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onArchiveSale(sale)}
+                          disabled={busy}
+                          aria-label={`Hapus transaksi ${sale.kodeTransaksi} dari riwayat`}
+                          title="Hapus dari riwayat"
+                          className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onReceipt(sale)}
+                      aria-label={`Cetak struk transaksi ${sale.kodeTransaksi}`}
+                      className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-purple-50 hover:text-[#5936A8]"
+                      title="Cetak struk"
+                    >
+                      <Printer size={15} />
+                    </button>
+                  </div>
                 </td>
               )}
             </tr>

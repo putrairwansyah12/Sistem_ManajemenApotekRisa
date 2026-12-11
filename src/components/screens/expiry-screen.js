@@ -24,7 +24,7 @@ export function ExpiryScreen({
       {user.role === "PEMILIK" && !summaryDetail && (
         <motion.div
           variants={itemVariants}
-          className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+          className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
         >
           <div className="border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900">Catat Barang Masuk (Batch Baru)</h2>
@@ -73,7 +73,7 @@ export function ExpiryScreen({
       {/* Expiry Table */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

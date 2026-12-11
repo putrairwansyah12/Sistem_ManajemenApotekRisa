@@ -22,7 +22,7 @@ export function StockScreen({
       {/* Stock Opname Form */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="border-b border-slate-100 pb-3">
           <h2 className="text-sm font-bold text-slate-900">Catat Stock Opname per Batch Fisik</h2>
@@ -70,12 +70,15 @@ export function StockScreen({
             <div className="pt-3 border-t border-slate-100 space-y-3">
               <p className="text-xs font-bold text-slate-800">Daftar Batch Terdaftar</p>
               {stockBatchItems.map((item, index) => (
-                <div key={item.batchId || `new-${index}`} className="flex items-center gap-3">
+                <div
+                  key={item.batchId || `new-${index}`}
+                  className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
+                >
                   {item.batchId ? (
                     <input
                       value={`${item.nomorBatch} · Exp: ${item.tanggalKedaluwarsa}`}
                       readOnly
-                      className="flex-1 px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700"
+                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700 sm:w-auto sm:flex-1"
                     />
                   ) : (
                     <>
@@ -88,7 +91,7 @@ export function StockScreen({
                             items.map((it, i) => (i === index ? { ...it, nomorBatch: e.target.value } : it))
                           )
                         }
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:w-auto sm:flex-1"
                       />
                       <input
                         type="date"
@@ -99,7 +102,7 @@ export function StockScreen({
                             items.map((it, i) => (i === index ? { ...it, tanggalKedaluwarsa: e.target.value } : it))
                           )
                         }
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:w-auto sm:flex-1"
                       />
                     </>
                   )}
@@ -114,7 +117,7 @@ export function StockScreen({
                       )
                     }
                     placeholder="Jumlah fisik"
-                    className="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:w-28"
                   />
                 </div>
               ))}
@@ -149,7 +152,7 @@ export function StockScreen({
       {/* Stock Opname Table */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

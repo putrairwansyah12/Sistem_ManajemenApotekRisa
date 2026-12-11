@@ -1,6 +1,6 @@
 const MAX_AMOUNT = 999999999999.99;
 const INVALID_AMOUNT_MESSAGE =
-  "Jumlah biaya harus lebih dari nol dan maksimal dua angka desimal.";
+  "Jumlah biaya harus lebih dari nol dan gunakan format Rupiah yang valid.";
 
 export function parseExpenseAmount(value) {
   if (
@@ -10,22 +10,29 @@ export function parseExpenseAmount(value) {
     throw new RangeError("Jumlah biaya wajib berupa angka.");
   }
 
-  const enteredAmount = Number(value);
-  const validPrecision =
+  const amount =
     typeof value === "string"
-      ? /^\d+(?:\.\d{1,2})?$/.test(value.trim())
-      : Number.isFinite(enteredAmount) &&
-        Math.abs(enteredAmount - Number(enteredAmount.toFixed(2))) <= 0.0001;
-  const amount = enteredAmount * 1000;
+      ? parseAmountText(value.trim())
+      : value;
 
   if (
-    !Number.isFinite(enteredAmount) ||
-    enteredAmount <= 0 ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
     amount > MAX_AMOUNT ||
-    !validPrecision
+    Math.abs(amount - Number(amount.toFixed(2))) > 0.0001
   ) {
     throw new RangeError(INVALID_AMOUNT_MESSAGE);
   }
 
   return Number(amount.toFixed(2));
+}
+
+function parseAmountText(value) {
+  const validFormat =
+    /^\d+(?:,\d{1,2})?$/.test(value) ||
+    /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(value);
+
+  if (!validFormat) return NaN;
+
+  return Number(value.replace(/\./g, "").replace(",", "."));
 }

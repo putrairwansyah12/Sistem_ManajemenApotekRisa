@@ -199,6 +199,9 @@ export default function Home() {
   const [appliedHistoryFilter, setAppliedHistoryFilter] = useState({ period: "month", date: "" });
   const [historyPage, setHistoryPage] = useState(1);
   const [historyTotal, setHistoryTotal] = useState(0);
+  const [editingSale, setEditingSale] = useState(null);
+  const [saleEditProducts, setSaleEditProducts] = useState([]);
+  const [loadingSaleEdit, setLoadingSaleEdit] = useState(false);
   const [expenseDate, setExpenseDate] = useState("");
   const [excelFile, setExcelFile] = useState(null);
   const [excelPreview, setExcelPreview] = useState(null);
@@ -635,6 +638,43 @@ export default function Home() {
       await loadScreen("history");
     } catch (error) {
       flash(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openSaleEdit(sale) {
+    setLoadingSaleEdit(true);
+    try {
+      const { products } = await request("/api/products");
+      setSaleEditProducts(products);
+      setEditingSale(sale);
+    } catch (error) {
+      flash(error.message);
+    } finally {
+      setLoadingSaleEdit(false);
+    }
+  }
+
+  function closeSaleEdit() {
+    setEditingSale(null);
+    setSaleEditProducts([]);
+  }
+
+  async function updateSaleItems(sale, items) {
+    setBusy(true);
+    try {
+      const result = await request(`/api/sales/${sale.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ items }),
+      });
+      closeSaleEdit();
+      flash(`Barang transaksi berhasil diperbarui. Total baru ${money(result.total)}.`);
+      await loadScreen("history", {
+        historyFilter: appliedHistoryFilter,
+        historyPage,
+        query,
+      });
     } finally {
       setBusy(false);
     }
@@ -1230,7 +1270,7 @@ export default function Home() {
         </motion.div>
 
         {notice && (
-          <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg flex items-center gap-2">
+          <div className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg sm:bottom-6 sm:left-auto sm:right-6 sm:justify-start">
             <span>{notice}</span>
           </div>
         )}
@@ -1266,7 +1306,7 @@ export default function Home() {
       {/* Mobile Backdrop */}
       {mobileNavOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 xl:hidden"
           onClick={() => setMobileNavOpen(false)}
         />
       )}
@@ -1274,7 +1314,7 @@ export default function Home() {
       {/* Sidebar - Clean Pure White with Purple Active Pill */}
       <aside
         id="main-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 xl:translate-x-0 ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
           }`}
       >
         {/* Brand Header */}
@@ -1300,7 +1340,7 @@ export default function Home() {
           </button>
           <button
             onClick={() => setMobileNavOpen(false)}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+            className="xl:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
           >
             <X size={18} />
           </button>
@@ -1383,12 +1423,12 @@ export default function Home() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="flex-1 xl:pl-64 flex flex-col min-w-0">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between border-b border-[#E2E8F0] bg-white/90 px-4 py-3 backdrop-blur-md sm:px-8 sm:py-0">
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="xl:hidden rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             aria-label="Buka navigasi"
           >
             <Menu size={20} />
@@ -1563,6 +1603,14 @@ export default function Home() {
                   onReceipt={setReceiptSale}
                   canEditSaleDate={user.role === "PEMILIK"}
                   onSaleDateChange={updateSaleDate}
+                  canManageSales={user.role === "PEMILIK"}
+                  onArchiveSale={archiveSale}
+                  onEditSale={openSaleEdit}
+                  editingSale={editingSale}
+                  saleEditProducts={saleEditProducts}
+                  onSaveSaleEdit={updateSaleItems}
+                  onCloseSaleEdit={closeSaleEdit}
+                  busy={busy || loadingSaleEdit}
                   historyPage={historyPage}
                   historyPageCount={historyPageCount}
                   pageSize={SALES_PAGE_SIZE}
@@ -1708,7 +1756,7 @@ export default function Home() {
 
       {/* Floating Notice Toast */}
       {notice && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl flex items-center gap-2 border border-slate-800">
+        <div className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-center text-xs font-medium text-white shadow-xl sm:bottom-6 sm:left-auto sm:right-6 sm:justify-start">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>

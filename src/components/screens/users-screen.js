@@ -28,7 +28,7 @@ export function UsersScreen({
       {/* Create Cashier Form */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="border-b border-slate-100 pb-3">
           <h2 className="text-sm font-bold text-slate-900">Tambah Akun Kasir Baru</h2>
@@ -74,7 +74,7 @@ export function UsersScreen({
       {userEditor && (
         <motion.div
           variants={itemVariants}
-          className="bg-purple-50/70 border border-purple-200 rounded-2xl p-6 shadow-xs space-y-4"
+          className="bg-purple-50/70 border border-purple-200 rounded-2xl p-4 shadow-xs space-y-4 sm:p-6"
         >
           <div className="border-b border-purple-100 pb-3">
             <h2 className="text-sm font-bold text-purple-900">
@@ -136,7 +136,7 @@ export function UsersScreen({
       {/* Users Table */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

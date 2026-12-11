@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart } from "lucide-react";
 import { TableSearch } from "../form-controls";
 import { itemVariants } from "../motion-presets";
 import { parseCashAmount } from "../../lib/cash-amount";
@@ -49,10 +49,10 @@ export function SalesScreen({
       {/* Left Column: Product Picker */}
       <motion.div
         variants={itemVariants}
-        className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4"
+        className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 sm:p-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold text-slate-900">Pilih Obat</h2>
             <p className="text-xs text-slate-500">{filtered.length} produk siap dijual.</p>
           </div>
@@ -71,14 +71,14 @@ export function SalesScreen({
               key={product.id}
               className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 px-2 rounded-xl transition-colors"
             >
-              <div>
-                <span className="text-xs font-bold text-slate-900 block">{product.namaProduk}</span>
+              <div className="min-w-0 flex-1">
+                <span className="block break-words text-xs font-bold text-slate-900">{product.namaProduk}</span>
                 <span className="text-[11px] text-slate-400">
                   {product.kodeBarang || "Tanpa kode"} · Stok: {product.stok} {product.satuan.kode}
                 </span>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <span className="text-xs font-bold text-slate-800">{money(product.hargaJual)}</span>
+                <span className="text-right text-xs font-bold text-slate-800">{money(product.hargaJual)}</span>
                 <button
                   disabled={!product.stok || busy}
                   onClick={() =>
@@ -118,9 +118,11 @@ export function SalesScreen({
                 type="button"
                 disabled={activeSalesPage === 1}
                 onClick={() => setSalesPage((page) => Math.max(1, page - 1))}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Sebelumnya"
+                className="inline-flex min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
               >
-                Sebelumnya
+                <ChevronLeft size={14} className="sm:hidden" />
+                <span className="hidden sm:inline">Sebelumnya</span>
               </button>
               <span className="min-w-[88px] text-center text-[11px] font-medium text-slate-600">
                 Halaman {activeSalesPage} / {salesPageCount}
@@ -129,9 +131,11 @@ export function SalesScreen({
                 type="button"
                 disabled={activeSalesPage === salesPageCount}
                 onClick={() => setSalesPage((page) => Math.min(salesPageCount, page + 1))}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Selanjutnya"
+                className="inline-flex min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
               >
-                Selanjutnya
+                <span className="hidden sm:inline">Selanjutnya</span>
+                <ChevronRight size={14} className="sm:hidden" />
               </button>
             </div>
           </div>
@@ -141,7 +145,7 @@ export function SalesScreen({
       {/* Right Column: Cart Panel */}
       <motion.div
         variants={itemVariants}
-        className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 sticky top-24"
+        className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-4 lg:sticky lg:top-24 sm:p-6"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -215,7 +219,7 @@ export function SalesScreen({
         </div>
 
         {/* Transaction Options */}
-        <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+        <div className="pt-3 border-t border-slate-100 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Transaksi</label>
             <select
@@ -248,7 +252,7 @@ export function SalesScreen({
             )}
           </div>
           {cart.length > 0 && saleSettings.jenis === "OFFLINE" && (
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label htmlFor="cash-received" className="block text-[11px] font-semibold text-slate-600 mb-1">
                 Uang Dibayar (Rp)
               </label>
