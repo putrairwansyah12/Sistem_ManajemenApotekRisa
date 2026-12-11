@@ -124,11 +124,7 @@ function UnitToggleInput({ label, name, modeName, mode, value, onChange, onModeC
 
 export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductIds, priceForm, changePriceInput, changePriceUnitMode, data, selectedPriceProduct, money, bulkSearchQuery, setBulkSearchQuery, bulkAvailableProducts, setSelectedBulkProductIds, bulkCategoryFilter, setBulkCategoryFilter, pricingCategories, priceSourceNote, priceError, priceResult, priceDraft, busy, saveSuggestedPrice, bulkCalculations, saveBulkSuggestedPrices }) {
   const validBulkCount = bulkCalculations.filter((item) => item.calc).length;
-  const bulkCalculationErrors = [...new Set(
-    bulkCalculations
-      .filter((item) => item.error)
-      .map((item) => item.error)
-  )];
+  const bulkCalculationErrors = bulkCalculations.filter((item) => item.error);
 
   return (
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -530,14 +526,22 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                           {bulkCalculations.length > 0 ? (
                             <div className="space-y-3">
                               {/* Preview Table */}
-                              <div className="border border-slate-200 rounded-xl overflow-hidden max-h-96 overflow-y-auto">
-                                <table className="w-full text-left text-[11px]">
+                              <p className="text-[10px] text-slate-400 sm:hidden">
+                                Geser tabel ke samping untuk melihat semua harga.
+                              </p>
+                              <div
+                                role="region"
+                                aria-label="Pratinjau harga rekomendasi"
+                                tabIndex={0}
+                                className="border border-slate-200 rounded-xl max-h-96 overflow-auto overscroll-x-contain"
+                              >
+                                <table className="w-full min-w-[600px] text-left text-[11px]">
                                   <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 sticky top-0">
                                     <tr>
-                                      <th className="py-2 px-2.5">Produk</th>
-                                      <th className="py-2 px-2 text-right">HPP</th>
-                                      <th className="py-2 px-2 text-right">Lama</th>
-                                      <th className="py-2 px-2.5 text-right text-[#5936A8]">Baru</th>
+                                      <th className="py-2 px-2.5 whitespace-nowrap">Produk</th>
+                                      <th className="py-2 px-2 text-right whitespace-nowrap">HPP Saat Ini</th>
+                                      <th className="py-2 px-2 text-right whitespace-nowrap">Harga Jual Lama</th>
+                                      <th className="py-2 px-2.5 text-right text-[#5936A8] whitespace-nowrap">Harga Jual Baru</th>
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-100 text-slate-700 bg-white">
@@ -562,9 +566,9 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                                   </tbody>
                                 </table>
                               </div>
-                              {bulkCalculationErrors.map((error) => (
-                                <p key={error} role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
-                                  Perhitungan gagal: {error}
+                              {bulkCalculationErrors.map((item) => (
+                                <p key={item.product.id} role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                                  Perhitungan {item.product.namaProduk} gagal: {item.error}
                                 </p>
                               ))}
                             </div>
@@ -587,7 +591,7 @@ export function CalculatorScreen({ priceMode, setPriceMode, selectedBulkProductI
                             className="w-full py-2.5 px-4 bg-[#5936A8] hover:bg-[#472985] text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                           >
                             <Check size={15} />
-                            <span>Terapkan Harga ke {validBulkCount} Obat Terpilih</span>
+                            <span>Simpan &amp; Terapkan Harga Baru ke {validBulkCount} Obat</span>
                           </button>
                         </div>
                       </div>
